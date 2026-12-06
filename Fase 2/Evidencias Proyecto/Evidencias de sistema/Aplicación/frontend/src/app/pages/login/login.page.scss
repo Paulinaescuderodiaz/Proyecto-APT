@@ -247,3 +247,9 @@ h2,
 h3 {
   color: var(--texto);
 }
+
+@media (min-width: 1024px) {
+  .login-card { max-width: 540px; padding: 48px; }
+  .login-layout { padding: 48px; }
+  h1 { font-size: 30px; }
+}

@@ -240,7 +240,15 @@ import {
     ion-content {
   --background: #faf8f5;
 }
-  `],
+
+    @media (min-width: 1024px) {
+      .pagina { max-width: 1200px; padding: 32px 40px 48px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+      .pagina > a, .pagina > h1, .pagina > p { grid-column: 1 / -1; }
+      .pagina > h1 { margin: 0; font-size: 34px; }
+      .panel { margin-top: 0; min-width: 0; padding: 28px; }
+      .tarjeta, .solicitud { overflow-wrap: anywhere; }
+    }
+`],
 })
 export class SolicitudesSangreComponent implements OnInit, OnDestroy {
     especie: '' | 'Perro' | 'Gato' = '';

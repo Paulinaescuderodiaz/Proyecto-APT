@@ -87,10 +87,12 @@ import {
           }
         </section>
 
-        @if (errorContacto) { <p class="error" role="alert">{{ errorContacto }}</p> }
-        <a routerLink="/conversaciones">Mis conversaciones</a>
         <section class="panel" aria-labelledby="titulo-resultados">
-          <h2 id="titulo-resultados">Resultados</h2>
+          <header class="cabecera-resultados">
+            <h2 id="titulo-resultados">Resultados</h2>
+            <a routerLink="/conversaciones">Mis conversaciones</a>
+          </header>
+          @if (errorContacto) { <p class="error" role="alert">{{ errorContacto }}</p> }
 
           @if (buscando) {
             <p role="status">Buscando donantes…</p>
@@ -222,7 +224,16 @@ import {
     .tarjeta h3 { margin-top: 0; }
     .error { color: #a32121; }
     .nota { font-size: 14px; }
-  `],
+
+    .cabecera-resultados { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    @media (min-width: 1024px) {
+      .pagina { max-width: 1200px; padding: 32px 40px 48px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+      .pagina > a, .pagina > h1, .pagina > p { grid-column: 1 / -1; }
+      .pagina > h1 { margin: 0; font-size: 34px; }
+      .panel { margin-top: 0; min-width: 0; padding: 28px; }
+      .tarjeta, .solicitud { overflow-wrap: anywhere; }
+    }
+`],
 })
 export class BuscarDonantesComponent implements OnDestroy {
   especie = '';

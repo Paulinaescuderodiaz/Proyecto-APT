@@ -1,0 +1,35 @@
+  // Desktop-only layouts scoped to their page hosts. Mobile styles remain in each component.
+app-home.ion-page {
+  @media (min-width: 1024px) {
+    .inicio { max-width: 1200px; padding: 24px 40px 48px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .cabecera, .bienvenida { grid-column: 1 / -1; }
+    .bienvenida { padding: 8px 0; }
+    h1 { font-size: 36px; }
+    .seccion { margin-top: 0; min-width: 0; }
+    .acciones-principales { margin-top: 0; }
+    .accion { min-height: 190px; }
+    .accion strong { font-size: 18px; }
+    .ayuda-accion { font-size: 13px; }
+    ion-footer { display: none; }
+  }
+
+  }
+app-mascotas.ion-page {
+  @media (min-width: 1024px) {
+    .pagina { max-width: 1200px; padding: 32px 40px 48px; }
+    h1 { font-size: 34px; }
+    .lista-mascotas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .tarjeta { height: 100%; margin: 0; padding: 24px; }
+    .vacio { grid-column: 1 / -1; }
+    .pagina > .formulario { max-width: 720px; margin: 0 auto; padding: 32px; }
+    .acciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ficha-escritorio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+    .ficha-escritorio > .volver, .detalle-cabecera { grid-column: 1 / -1; }
+    .detalle-cabecera { padding: 0 0 12px; }
+    .ficha-escritorio > * { min-width: 0; }
+    .ficha-escritorio > app-vacunas, .ficha-escritorio > app-donante, .ficha-escritorio > app-historial-medico { margin-top: 0; }
+    .ficha-escritorio > app-donante, .ficha-escritorio > app-historial-medico { grid-column: 1 / -1; }
+    .datos-detalle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  }
+
+  }

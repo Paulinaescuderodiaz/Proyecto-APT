@@ -1,4 +1,15 @@
-<!-- Contenedor de Ionic; el router-outlet muestra las páginas sin recargar todo el navegador. -->
-<ion-app>
+<ion-app [class.escritorio-con-menu]="mostrarNavegacion">
+  @if (mostrarNavegacion) {
+    <aside class="navegacion-escritorio" aria-label="Menú de la cuenta">
+      <a class="marca-escritorio" routerLink="/home">Pethub</a>
+      <p class="lema-escritorio">Su bienestar, siempre contigo.</p>
+      <nav aria-label="Navegación principal">
+        @for (enlace of enlaces; track enlace.ruta) {
+          <a [routerLink]="enlace.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page">{{ enlace.nombre }}</a>
+        }
+      </nav>
+      <p class="nota-escritorio">Organiza el cuidado de tus mascotas y conecta con otros tutores.</p>
+    </aside>
+  }
   <ion-router-outlet></ion-router-outlet>
 </ion-app>

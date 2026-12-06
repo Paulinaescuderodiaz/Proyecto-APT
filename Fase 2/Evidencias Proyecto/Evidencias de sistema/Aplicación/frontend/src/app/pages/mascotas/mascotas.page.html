@@ -2,7 +2,7 @@
   <main class="pagina">
     <!-- Si hay una mascota seleccionada, muestra su ficha e historial. -->
     @if (mascotaSeleccionada; as mascota) {
-    <section aria-labelledby="titulo-detalle">
+    <section class="ficha-escritorio" aria-labelledby="titulo-detalle">
       <button type="button" class="volver" (click)="volverAlListado()">
         ← Mis mascotas
       </button>
@@ -158,7 +158,7 @@
       </form>
     </section>
     } @else {
-    <section aria-label="Lista de mascotas">
+    <section class="lista-mascotas" aria-label="Lista de mascotas">
       <!-- Cada tarjeta abre la ficha de la mascota correspondiente. -->
       @for (mascota of mascotas; track mascota.id) {
       <button type="button" class="tarjeta" [attr.aria-label]="'Ver ficha de ' + mascota.nombre"

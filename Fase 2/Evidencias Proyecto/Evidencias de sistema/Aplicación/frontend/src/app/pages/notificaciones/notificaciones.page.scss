@@ -44,3 +44,9 @@ label[for='tipo-notificacion'] { display: block; margin: 16px 0 8px; }
 }
 #tipo-notificacion option { background: #fff; color: #243c38; }
 #tipo-notificacion:focus-visible { outline: 3px solid #a96b00; outline-offset: 3px; }
+
+
+@media (min-width: 1024px) {
+  .pagina { max-width: 1040px; padding: 32px 40px 48px; box-sizing: border-box; }
+  h1 { font-size: 34px; }
+}
