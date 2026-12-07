@@ -1,0 +1,117 @@
+name: Docker — frontend con API y PostgreSQL
+
+on:
+  push:
+    branches: [feat/frontend-docker, main]
+    paths:
+      - 'Fase 2/Evidencias Proyecto/Evidencias de sistema/Aplicación/**'
+      - '.github/workflows/docker-frontend.yml'
+      - '.github/tests/documentos.mjs'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Fase 2/Evidencias Proyecto/Evidencias de sistema/Aplicación/**'
+      - '.github/workflows/docker-frontend.yml'
+      - '.github/tests/documentos.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Credenciales ficticias y proyecto aislado, exclusivos de este runner efímero.
+    env:
+      COMPOSE_PROJECT_NAME: pethub_docker_ci
+      POSTGRES_USER: pethub_docker_ci
+      POSTGRES_PASSWORD: solo-ci-base-efimera
+      POSTGRES_DB: pethub_docker_ci
+      JWT_SECRET: solo-ci-docker-cuentas-ficticias-sin-datos-personales
+      DEMO_OUTPUT: /tmp/pethub-docker
+    defaults:
+      run:
+        working-directory: 'Fase 2/Evidencias Proyecto/Evidencias de sistema/Aplicación'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+      - name: Validar Compose y levantar los tres contenedores
+        run: |
+          docker compose version
+          docker compose config --quiet
+          docker compose up --build --detach --wait --wait-timeout 180
+          curl --fail --retry 30 --retry-delay 2 --retry-connrefused http://localhost:3000/
+          curl --fail http://localhost:4200/healthz
+          docker compose exec -T frontend nginx -t
+      - name: Comprobar rutas de Angular y sus archivos compilados
+        run: |
+          python3 - <<'PY'
+          import re
+          from urllib.request import urlopen
+          origin = 'http://localhost:4200'
+          index = urlopen(origin + '/').read()
+          for route in ['/login', '/mascotas', '/notificaciones']:
+              assert urlopen(origin + route).read() == index, route
+          scripts = re.findall(rb'<script[^>]+src="([^"]+)"', index)
+          assert scripts, 'No se encontraron los scripts compilados'
+          for script in scripts:
+              with urlopen(origin + '/' + script.decode().lstrip('/')) as response:
+                  assert 'javascript' in response.headers.get('Content-Type', ''), script
+          print('Rutas directas, recarga SPA y JavaScript: OK')
+          PY
+      - name: Preparar navegador de prueba
+        working-directory: .
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix .github/tests --no-save --package-lock=false playwright@1.56.1
+          google-chrome --version
+      - name: Probar login, historial y documentos contra los contenedores
+        working-directory: .
+        run: node .github/tests/documentos.mjs
+      - name: Comprobar persistencia al recrear los servicios
+        run: |
+          docker compose down
+          docker compose up --detach --wait --wait-timeout 180
+          curl --fail --retry 30 --retry-delay 2 --retry-connrefused http://localhost:3000/
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const response = await fetch('http://localhost:3000/api/auth/login', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email: 'documentos.demo@example.com', password: 'DemoPethub2026!'}),
+          });
+          assert.equal(response.status, 200, 'La cuenta debe persistir después de down/up');
+          const {token} = await response.json();
+          const pets = await fetch('http://localhost:3000/api/mascotas', {
+            headers: {Authorization: `Bearer ${token}`},
+          });
+          assert.equal(pets.status, 200);
+          assert((await pets.json()).some(pet => pet.nombre === 'Luna'));
+          console.log('Cuenta y mascota persistentes: OK');
+          JS
+          test "$(docker compose exec -T api find /app/uploads -type f | wc -l)" -ge 2
+      - name: Guardar diagnóstico de los contenedores
+        if: always()
+        run: |
+          mkdir -p /tmp/pethub-docker
+          docker compose ps --all > /tmp/pethub-docker/contenedores.txt
+          docker compose logs --no-color > /tmp/pethub-docker/compose.log
+      - name: Guardar evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pethub-Docker-frontend
+          path: /tmp/pethub-docker/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Apagar el proyecto de prueba
+        if: always()
+        # Este proyecto existe solo en el runner; se conservan sus volúmenes hasta que termina.
+        run: docker compose down
