@@ -111,8 +111,8 @@ Elegimos Scrum porque permite entregar y revisar funcionalidades de forma gradua
 Los documentos de seguimiento están en el repositorio:
 
 - [Historias de usuario, criterios de aceptación y Definition of Done](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Pethub_Historias_Usuario_3.xlsx).
-- [Planificación, seguimiento y retrospectiva del Sprint 1](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Pethub_Plantillas_Sprint1_Completado.xlsx).
-- [Backlog, seguimiento y retrospectiva del Sprint 3](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Pethub_Sprint3_Scrum.xlsx).
+- [Planificación, seguimiento y retrospectiva del Sprint 1](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Pethub_Sprint1.xlsx).
+- [Backlog, seguimiento y retrospectiva del Sprint 3](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Pethub_Sprint3.xlsx).
 - [Carta Gantt](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Pethub_Carta_Gantt.xlsx).
 
 ## 6. Arquitectura de la solución
