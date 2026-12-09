@@ -13,48 +13,51 @@ Es un proyecto académico en desarrollo. La búsqueda relaciona datos registrado
 - **Lenguajes:** TypeScript 6.0, JavaScript, HTML, SCSS y SQL.
 - **Frameworks:** Angular 22.0.1 e Ionic 9 en el frontend; Node.js 20 en Docker y Express 5.2.1 en el backend.
 - **Base de datos:** PostgreSQL 16 y Prisma ORM 5.22, con migraciones versionadas.
-- **Cloud / Infraestructura:** Docker y Docker Compose para la API y PostgreSQL localmente. No se documenta un despliegue productivo en la nube.
+- **Cloud / Infraestructura:** Docker y Docker Compose para frontend, API y PostgreSQL localmente; Nginx sirve la compilación del frontend. No se documenta un despliegue productivo en la nube.
 - **Autenticación:** JWT y bcryptjs.
 - **Pruebas:** Vitest 4 y HttpTestingController en frontend; Jest 29.7 y Supertest 7 en backend.
 - **Control de versiones:** Git y GitHub.
 
-Las versiones corresponden a las declaradas en los archivos `package.json`, `Dockerfile` y `docker-compose.yml`; `package-lock.json` fija las dependencias instaladas. El backend en Docker utiliza Node.js 20; el frontend requiere una versión de Node.js compatible con Angular 22, indicada a continuación.
+Las versiones corresponden a las declaradas en los archivos `package.json`, `Dockerfile` y `docker-compose.yml`; `package-lock.json` fija las dependencias instaladas. El backend en Docker utiliza Node.js 20. El frontend se compila con Node.js 26 en una etapa de construcción y se sirve con Nginx en la imagen final.
 
 ## 3. Instrucciones para ejecutar el proyecto localmente
 
 ### Requisitos
 
-Git, Docker Desktop en ejecución con Docker Compose, y Node.js con npm. Para el frontend, utiliza Node.js 24.15 o superior dentro de la versión 24, o Node.js 22 desde la versión 22.22.3, según las dependencias de Angular.
+Git y Docker Desktop abierto, en modo contenedores Linux, con Docker Compose **2.20 o posterior** (`docker compose version`). El modo completo en Docker no requiere Node.js ni PostgreSQL instalados en el computador. La primera construcción necesita Internet.
 
-Los comandos siguientes están escritos para **PowerShell en Windows**. En Linux o macOS, utiliza `npm` en lugar de `npm.cmd` y `cp` en lugar de `Copy-Item`.
+Los comandos siguientes están escritos para **PowerShell en Windows**. En Linux o macOS adapta `Copy-Item` a `cp` y `Test-Path` a la comprobación de archivos de tu shell.
 
-### Clonar y configurar el backend
+### Configurar y levantar los tres servicios
 
 ```powershell
 git clone https://github.com/Paulinaescuderodiaz/Proyecto-APT.git
-cd "Proyecto-APT/Fase 2/Evidencias Proyecto/Evidencias de sistema/Aplicación/backend"
-Copy-Item .env.example .env
+cd "Proyecto-APT/Fase 2/Evidencias Proyecto/Evidencias de sistema/Aplicación"
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
 ```
 
-Edita `backend/.env` y define `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` y `JWT_SECRET` con valores de desarrollo propios. No publiques `.env`. Docker Compose construye `DATABASE_URL` con las variables de PostgreSQL; el valor de ejemplo de `DATABASE_URL` corresponde a ejecutar la API fuera de Docker.
+Edita `backend/.env` y define `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` y `JWT_SECRET` con valores de desarrollo propios. Si ya existe, conserva su configuración. No publiques `.env`. La API sigue construyendo `DATABASE_URL` con las variables de PostgreSQL.
+
+Desde **Aplicación**, ejecuta:
 
 ```powershell
 docker compose up --build
 ```
 
-Este comando inicia **la API y PostgreSQL**. El cliente Prisma se genera durante la construcción y las migraciones se aplican al iniciar. La API queda disponible en **http://localhost:3000**. Mantén esta terminal abierta. PostgreSQL utiliza la red interna de Compose y no publica un puerto en el equipo.
+Este comando inicia **frontend, API y PostgreSQL**. Abre **http://localhost:4200** cuando termine el arranque. La API sigue en **http://localhost:3000**; sus migraciones se aplican con el procedimiento existente. PostgreSQL permanece en la red interna de Compose, sin publicar un puerto en el equipo. Mantén abierta la terminal.
 
-### Iniciar el frontend
+El Compose nuevo incluye `backend/docker-compose.yml` sin modificarlo y conserva el nombre predeterminado del proyecto `backend`, para reutilizar `backend_pgdata`. Si ya utilizabas otro nombre mediante `-p` o `COMPOSE_PROJECT_NAME`, conserva ese mismo nombre. Este modo está preparado para usar el navegador en el mismo computador que ejecuta Docker; las URL de la API siguen apuntando a `localhost:3000`.
 
-Abre otra terminal en la raíz del repositorio:
+### Alternativa para desarrollar el frontend
+
+Para modificar la interfaz con recarga automática, inicia únicamente el Compose anterior desde `backend` y ejecuta el frontend aparte. Necesitas Node.js compatible con Angular 22 (24.15 o superior dentro de la versión 24, o 22 desde 22.22.3) y npm. Desde `frontend`, en otra terminal:
 
 ```powershell
-cd "Fase 2/Evidencias Proyecto/Evidencias de sistema/Aplicación/frontend"
 npm.cmd ci
 npm.cmd start -- --port 4200
 ```
 
-Abre **http://localhost:4200**. El frontend consulta la API en `http://localhost:3000/api`.
+No ejecutes este servidor y el contenedor frontend simultáneamente en el puerto 4200. La [guía de Docker, con explicación de cada línea](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicaci%C3%B3n/frontend/DOCKER.md) detalla los archivos y la prueba en el computador de la presentación.
 
 **Cuenta de prueba:** no se incluye una cuenta compartida ni una carga inicial de usuarios. Crea una cuenta desde `/registro` e inicia sesión en `/login`. Para probar la búsqueda con resultados, registra una mascota como donante e indica su grupo sanguíneo.
 
@@ -73,7 +76,7 @@ Inicio ofrece accesos a solicitudes, inscripción y búsqueda de donantes. La ca
 
 ### Pruebas y apagado
 
-Última ejecución verificada: **12 de noviembre de 2026**, sobre el commit `68113e8c68fe1747f9953aed5be8d3aa35b24ed0`, integrado en `main` mediante el [PR 14](https://github.com/Paulinaescuderodiaz/Proyecto-APT/pull/14). Se aprobaron **119 pruebas del frontend en 17 archivos** y **154 pruebas del backend en 17 suites**: **273 pruebas en total**. La compilación de producción del frontend también fue aprobada. [Consultar la ejecución y sus registros en GitHub Actions](https://github.com/Paulinaescuderodiaz/Proyecto-APT/actions/runs/43329517606). Estas cifras corresponden a esa ejecución; no equivalen a una validación de usabilidad ni clínica.
+Ejecución histórica de referencia: **12 de noviembre de 2026**, sobre el commit `68113e8c68fe1747f9953aed5be8d3aa35b24ed0`, integrado en `main` mediante el [PR 14](https://github.com/Paulinaescuderodiaz/Proyecto-APT/pull/14). Se aprobaron **119 pruebas del frontend en 17 archivos** y **154 pruebas del backend en 17 suites**: **273 pruebas en total**. La compilación de producción del frontend también fue aprobada. [Consultar la ejecución y sus registros en GitHub Actions](https://github.com/Paulinaescuderodiaz/Proyecto-APT/actions/runs/43329517606). Estas cifras corresponden a esa ejecución; no equivalen a una validación de usabilidad ni clínica.
 
 Desde `frontend`:
 
@@ -83,13 +86,13 @@ npm.cmd test -- --watch=false
 
 Las pruebas del backend se ejecutan con `npm.cmd test` desde `backend`, después de instalar sus dependencias. Requieren `DATABASE_URL` y `JWT_SECRET` para una base exclusiva de pruebas con las migraciones aplicadas: crean y eliminan registros. Compose no expone PostgreSQL al host; una URL `localhost:5432` no apunta automáticamente a ese contenedor.
 
-Para detener el frontend, presiona `Ctrl + C` en su terminal. Para detener la API y PostgreSQL, ejecuta desde `backend`:
+Para apagar los tres servicios en el modo completo, ejecuta desde **Aplicación**:
 
 ```powershell
 docker compose down
 ```
 
-Este comando conserva el volumen de datos. Si utilizabas Docker antes de la reorganización del repositorio, conserva el nombre del proyecto Compose anterior para reutilizar su volumen.
+Este comando conserva el volumen de datos y los adjuntos. No añadas `-v` si necesitas mantener la información. La validación conjunta del contenedor frontend se realiza en el workflow **Docker — frontend con API y PostgreSQL**, con una base efímera y datos ficticios; no sustituye la prueba en el computador de la comisión.
 
 ## 4. Integrantes del equipo y roles
 
@@ -121,7 +124,7 @@ La solución utiliza una arquitectura cliente-servidor. El navegador ejecuta el 
 
 ![Diagrama de arquitectura de Pethub](docs/arquitectura-pethub.svg)
 
-[Ver el diagrama de arquitectura](docs/arquitectura-pethub.svg). Representa el entorno local actual: el frontend se ejecuta fuera de Docker Compose; la API, PostgreSQL y los volúmenes de datos se configuran en el backend.
+[Ver el diagrama de arquitectura](docs/arquitectura-pethub.svg). Representa el arranque conjunto: Nginx entrega el frontend al navegador; el JavaScript llama a la API del puerto 3000. Compose inicia Nginx, API y PostgreSQL y conserva el almacenamiento existente.
 
 | Capa | Responsabilidad | Ubicación |
 | --- | --- | --- |
