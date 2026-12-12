@@ -73,7 +73,7 @@ Inicio ofrece accesos a solicitudes, inscripción y búsqueda de donantes. La ca
 
 ### Pruebas y apagado
 
-Última ejecución verificada: **12 de noviembre de 2026**, sobre el commit `68113e8c68fe1747f9953aed5be8d3aa35b24ed0`, integrado en `main` mediante el [PR 14](https://github.com/Paulinaescuderodiaz/Proyecto-APT/pull/14). Se aprobaron **119 pruebas del frontend en 17 archivos** y **154 pruebas del backend en 17 suites**: **273 pruebas en total**. La compilación de producción del frontend también fue aprobada. [Consultar la ejecución y sus registros en GitHub Actions](https://github.com/Paulinaescuderodiaz/Proyecto-APT/actions/runs/43329517606). Estas cifras corresponden a esa ejecución; no equivalen a una validación de usabilidad ni clínica.
+Última ejecución verificada: **7 de diciembre de 2026**, en `main`, sobre el commit `adaf358a9e7005c56e8f6e6667eda3a52ea3c2f1`. Se aprobaron **119 pruebas del frontend en 17 archivos** y **176 pruebas del backend en 19 suites**: **295 pruebas en total**. Las del backend incluyen 17 de seguridad y 5 de rendimiento. La compilación de producción del frontend también fue aprobada. [Consultar la ejecución y sus registros en GitHub Actions](https://github.com/Paulinaescuderodiaz/Proyecto-APT/actions/runs/47921198276). Estas cifras corresponden a esa ejecución; no equivalen a una validación de usabilidad ni clínica.
 
 Desde `frontend`:
 
