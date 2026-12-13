@@ -1,0 +1,22 @@
+# Conserva el nombre predeterminado del Compose anterior y su volumen backend_pgdata.
+name: backend
+
+# Reutiliza db, api y pgdata sin cambiar el archivo ni las rutas del backend.
+# Compose lee backend/.env para interpolar sus variables, si el archivo existe.
+include:
+  - ./backend/docker-compose.yml
+
+services:
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s

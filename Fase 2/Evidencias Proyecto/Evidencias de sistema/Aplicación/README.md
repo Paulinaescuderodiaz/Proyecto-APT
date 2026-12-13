@@ -294,35 +294,29 @@ Comprobación manual del flujo principal:
 | No se puede cargar un documento | Comprobar que existe `backend/uploads`, el formato y el máximo de 5 MB |
 
 
-## Alternativa: ejecutar el backend con Docker
+## Ejecutar toda la aplicación con Docker
 
-Requisitos: tener Docker Desktop instalado y abierto.
+Docker Desktop debe estar abierto, en modo contenedores Linux, con Compose 2.20 o posterior. Desde la carpeta **Aplicación** (no desde `backend`), prepara `backend/.env` con las variables del ejemplo si todavía no lo tienes. Conserva los valores existentes si ya utilizas Docker para la base de datos.
 
-1. Entrar a la carpeta del backend:
-
-```
-cd backend
-```
-
-2. Crear el archivo `.env` copiando el ejemplo y reemplazando los valores:
-
-```
-copy .env.example .env
-```
-
-3. Levantar la API y la base de datos:
-
-```
+```powershell
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
 docker compose up --build
 ```
 
-La API queda disponible en `http://localhost:3000`. Las migraciones de Prisma se aplican solas al iniciar.
+Abre **http://localhost:4200**; la API sigue en **http://localhost:3000**. Espera a que termine su arranque. No es necesario ejecutar `npm start` ni instalar Node o PostgreSQL en el computador para este modo.
 
-4. Para apagar todo:
+El nuevo `compose.yaml` incluye la configuración existente del backend sin modificarla y añade Nginx para servir el frontend compilado. Conserva el nombre predeterminado `backend` y su volumen `backend_pgdata`. Si antes elegiste otro nombre de proyecto, utiliza ese mismo nombre. Este modo conserva las URL actuales y se usa desde el mismo computador que ejecuta Docker.
 
-```
+Para consultar el estado y apagar, desde **Aplicación**:
+
+```powershell
+docker compose ps
 docker compose down
 ```
+
+No añadas `-v` si quieres conservar los datos. El Compose de la carpeta `backend` continúa disponible para levantar únicamente API y base.
+
+Consulta la [explicación de cada línea, las pruebas y la preparación para la comisión](frontend/DOCKER.md).
 
 ## Documentación académica
 
