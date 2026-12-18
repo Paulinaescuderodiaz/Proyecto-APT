@@ -190,12 +190,20 @@ Base local: `http://localhost:3000`.
 | POST | `/api/registros-medicos` | Crear un registro médico |
 | GET | `/api/registros-medicos/mascota/:mascotaId` | Consultar historial |
 | GET | `/api/registros-medicos/:id` | Consultar el detalle de una consulta propia y sus documentos |
+| POST | `/api/desparasitaciones` | Registrar una desparasitación interna o externa (aplicada o programada) |
+| GET | `/api/desparasitaciones/mascota/:mascotaId` | Historial de desparasitaciones; filtro opcional `?tipo=interna\|externa` |
+| GET | `/api/desparasitaciones/mascota/:mascotaId/plan` | Plan de desparasitación: estado y próxima fecha de la interna y la externa |
+| PUT | `/api/desparasitaciones/:id` | Editar una desparasitación (por ejemplo, marcarla como aplicada) |
+| POST | `/api/procedimientos` | Registrar un procedimiento o cirugía con detalle y recomendaciones |
+| GET | `/api/procedimientos/mascota/:mascotaId` | Procedimientos de una mascota; filtro opcional `?tipo=cirugia\|procedimiento` |
+| GET | `/api/procedimientos/:id` | Detalle de un procedimiento propio, con sus recomendaciones |
+| PUT | `/api/procedimientos/:id` | Editar un procedimiento |
 | POST | `/api/documentos` | Subir un documento |
 | GET | `/api/documentos/registro/:registroMedicoId` | Listar adjuntos de un registro propio |
 | GET | `/api/documentos/:id/archivo` | Abrir un archivo propio |
 | GET | `/api/documentos/:id/archivo?descargar=1` | Descargar conservando el nombre original |
 
-Las rutas de mascotas, vacunas, registros médicos y documentos requieren la cabecera `Authorization: Bearer <token>`. La carga de documentos utiliza `multipart/form-data`, con los campos `archivo` y `registroMedicoId`.
+Las rutas de mascotas, vacunas, registros médicos, documentos, desparasitaciones y procedimientos requieren la cabecera `Authorization: Bearer <token>`. La carga de documentos utiliza `multipart/form-data`, con los campos `archivo` y `registroMedicoId`.
 
 Los archivos de `uploads` se entregan únicamente por las rutas autenticadas de documentos, que verifican la pertenencia de la mascota. La antigua ruta pública `/uploads` devuelve 404. Los archivos ya existentes se conservan y no se necesitan nuevas migraciones.
 

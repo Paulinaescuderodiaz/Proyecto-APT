@@ -16,6 +16,8 @@ const recordatorioRoutes = require("./routes/recordatorio.routes"); // revisión
 const donanteRoutes = require("./routes/donante.routes"); // registrar mascotas como donantes
 const solicitudRoutes = require("./routes/solicitud.routes"); // publicar solicitudes de sangre
 const notificacionRoutes = require("./routes/notificacion.routes"); // avisos dentro de la plataforma
+const desparasitacionRoutes = require("./routes/desparasitacion.routes"); // plan de desparasitación interna y externa
+const procedimientoRoutes = require("./routes/procedimiento.routes"); // procedimientos y cirugías con detalle y recomendaciones
 const app = express(); // crea la aplicación Express propiamente tal
 const conversacionRoutes = require("./routes/conversacion.routes"); // chat directo entre usuarios
 // --- Middlewares globales ---
@@ -55,6 +57,8 @@ app.use("/api/donantes", donanteRoutes);                     // ej: POST /api/do
 app.use("/api/solicitudes", solicitudRoutes);                // ej: POST /api/solicitudes
 app.use("/api/notificaciones", notificacionRoutes);          // ej: GET /api/notificaciones
 app.use("/api/conversaciones", conversacionRoutes);          // ej: POST /api/conversaciones
+app.use("/api/desparasitaciones", desparasitacionRoutes);    // ej: GET /api/desparasitaciones/mascota/1/plan
+app.use("/api/procedimientos", procedimientoRoutes);         // ej: POST /api/procedimientos
 
 // Se exporta "app" (sin llamar a .listen() aquí) para que:
 // 1) index.js pueda importarla y hacerla escuchar en un puerto real, y

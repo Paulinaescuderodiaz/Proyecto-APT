@@ -46,6 +46,8 @@ model Mascota {
   vacunas         Vacuna[]          // lado inverso: una mascota puede tener muchas vacunas
   registrosMedicos RegistroMedico[] // lado inverso: una mascota puede tener muchos registros médicos
   donante Donante? // lado inverso: una mascota puede ser donante (el "?" = como máximo una vez)
+  desparasitaciones Desparasitacion[] // lado inverso: una mascota puede tener muchas desparasitaciones
+  procedimientos    Procedimiento[]   // lado inverso: una mascota puede tener muchos procedimientos o cirugías
 }
 
 // Representa cada vacuna aplicada (o por aplicar) a una mascota — S2-HU04
@@ -159,4 +161,38 @@ model Mensaje {
   remitente      Usuario      @relation(fields: [remitenteId], references: [id])
   texto          String
   createdAt      DateTime     @default(now())
+}
+
+// Desparasitación de una mascota, interna o externa — S6 (plan de desparasitación)
+// Cada fila es una dosis: ya aplicada (aplicada = true) o programada (aplicada = false)
+model Desparasitacion {
+  id               Int      @id @default(autoincrement())
+  mascotaId        Int
+  mascota          Mascota  @relation(fields: [mascotaId], references: [id])
+  tipo             String   // "interna" (parásitos intestinales) o "externa" (pulgas, garrapatas)
+  producto         String   // nombre del antiparasitario usado
+  dosis            String?  // opcional: dosis indicada (ej: "1 comprimido", "2 ml")
+  pesoKg           Float?   // opcional: peso de la mascota al aplicar, para calcular la dosis
+  fechaAplicacion  DateTime // fecha en que se aplicó (o se programó)
+  fechaProximaDosis DateTime? // opcional: cuándo toca la siguiente dosis
+  aplicada         Boolean  @default(false) // false = programada, true = ya aplicada
+  notas            String?  // observaciones opcionales
+  createdAt        DateTime @default(now())
+}
+
+// Procedimiento o cirugía realizado a una mascota, con detalle y recomendaciones — S6
+model Procedimiento {
+  id              Int       @id @default(autoincrement())
+  mascotaId       Int
+  mascota         Mascota   @relation(fields: [mascotaId], references: [id])
+  tipo            String    // "procedimiento" (ej: limpieza dental) o "cirugia" (ej: esterilización)
+  nombre          String    // nombre del procedimiento (obligatorio)
+  fecha           DateTime  // cuándo se realizó (o se programó)
+  veterinario     String?   // quién lo realizó (opcional)
+  clinica         String?   // dónde se realizó (opcional)
+  detalle         String?   // descripción de lo realizado (opcional)
+  anestesia       String?   // anestesia o sedación utilizada (opcional)
+  recomendaciones String?   // indicaciones posteriores: cuidados, medicamentos, reposo (opcional)
+  fechaControl    DateTime? // fecha del control posterior (opcional)
+  createdAt       DateTime  @default(now())
 }
