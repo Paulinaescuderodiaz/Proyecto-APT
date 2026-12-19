@@ -339,4 +339,10 @@ ion-footer {
     outline: 2px solid #2e6e70;
     outline-offset: 3px;
   }
+  /* En escritorio se utiliza el menú lateral */
+@media (min-width: 1024px) {
+  ion-footer {
+    display: none;
+  }
+}
 }
