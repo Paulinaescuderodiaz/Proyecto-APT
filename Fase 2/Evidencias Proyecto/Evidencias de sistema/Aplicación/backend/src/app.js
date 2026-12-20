@@ -18,6 +18,8 @@ const solicitudRoutes = require("./routes/solicitud.routes"); // publicar solici
 const notificacionRoutes = require("./routes/notificacion.routes"); // avisos dentro de la plataforma
 const desparasitacionRoutes = require("./routes/desparasitacion.routes"); // plan de desparasitación interna y externa
 const procedimientoRoutes = require("./routes/procedimiento.routes"); // procedimientos y cirugías con detalle y recomendaciones
+const fichaRoutes = require("./routes/ficha.routes"); // ficha clínica con pestañas (resumen, consultas, vacunas, desparasitación, procedimientos)
+const citaRoutes = require("./routes/cita.routes"); // agenda de horas del tutor: citas, calendario y aviso previo
 const app = express(); // crea la aplicación Express propiamente tal
 const conversacionRoutes = require("./routes/conversacion.routes"); // chat directo entre usuarios
 // --- Middlewares globales ---
@@ -59,6 +61,8 @@ app.use("/api/notificaciones", notificacionRoutes);          // ej: GET /api/not
 app.use("/api/conversaciones", conversacionRoutes);          // ej: POST /api/conversaciones
 app.use("/api/desparasitaciones", desparasitacionRoutes);    // ej: GET /api/desparasitaciones/mascota/1/plan
 app.use("/api/procedimientos", procedimientoRoutes);         // ej: POST /api/procedimientos
+app.use("/api/fichas", fichaRoutes);                         // ej: GET /api/fichas/mascota/1?pestana=vacunas
+app.use("/api/citas", citaRoutes);                           // ej: GET /api/citas/calendario?mes=2026-12
 
 // Se exporta "app" (sin llamar a .listen() aquí) para que:
 // 1) index.js pueda importarla y hacerla escuchar en un puerto real, y

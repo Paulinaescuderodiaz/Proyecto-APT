@@ -36,8 +36,8 @@ Revisión documental: **16 de noviembre de 2026**. Las funciones descritas está
 - Confirmar visualmente en el equipo local las etiquetas del estado del refuerzo incorporadas en el PR 14; sus escenarios ya tienen pruebas automatizadas.
 - Consolidar la evaluación de usabilidad y las capturas finales. Las pruebas automatizadas no sustituyen esa evaluación.
 - Definir el contenido y la validación de la sección educativa. Foro y moderación están fuera del alcance web acordado.
-- Desarrollar la ficha con pestañas y microchip, desparasitación y procedimientos si se mantienen en el alcance acordado. No se presentan como implementados.
-- Agenda, citas, perfil veterinario e integración con clínicas dependen de la definición académica. El filtro «Citas» no acredita una agenda implementada; correo de confirmación y push real son ampliaciones futuras.
+- Desarrollar las pantallas del frontend de la ficha con pestañas, el microchip, la desparasitación y los procedimientos. El backend de estos módulos (Sprint 6) ya está implementado y probado, pero aún no tienen pantalla.
+- El backend de la agenda de horas del tutor (citas, calendario y aviso previo mediante notificación interna) está implementado y probado, pero aún no tiene pantalla. Perfil veterinario, integración con clínicas, correo de confirmación y push real son ampliaciones futuras.
 - La búsqueda utiliza datos registrados y no certifica compatibilidad ni aptitud para donar: esa evaluación corresponde al equipo veterinario.
 
 ## Tecnologías
@@ -183,7 +183,7 @@ Base local: `http://localhost:3000`.
 | PUT | `/api/auth/perfil` | Editar nombre, teléfono y comuna del perfil propio |
 | GET | `/api/mascotas` | Listar mascotas del usuario |
 | POST | `/api/mascotas` | Crear una mascota |
-| PUT | `/api/mascotas/:id` | Actualizar una mascota |
+| PUT | `/api/mascotas/:id` | Actualizar una mascota (incluye microchip de 15 dígitos y su fecha, únicos por mascota) |
 | POST | `/api/vacunas` | Crear una vacuna |
 | GET | `/api/vacunas/mascota/:mascotaId` | Consultar vacunas |
 | PUT | `/api/vacunas/:id` | Actualizar una vacuna |
@@ -198,12 +198,18 @@ Base local: `http://localhost:3000`.
 | GET | `/api/procedimientos/mascota/:mascotaId` | Procedimientos de una mascota; filtro opcional `?tipo=cirugia\|procedimiento` |
 | GET | `/api/procedimientos/:id` | Detalle de un procedimiento propio, con sus recomendaciones |
 | PUT | `/api/procedimientos/:id` | Editar un procedimiento |
+| GET | `/api/fichas/mascota/:mascotaId` | Ficha clínica con pestañas (resumen, consultas, vacunas, desparasitación y procedimientos); `?pestana=` devuelve solo una |
+| POST | `/api/citas` | Agendar una cita para una mascota, con aviso previo configurable (1 a 168 horas) |
+| GET | `/api/citas` | Citas del usuario; filtros opcionales `?mascotaId=`, `?estado=`, `?desde=` y `?hasta=` |
+| GET | `/api/citas/calendario?mes=AAAA-MM` | Citas del mes agrupadas por día, en hora de Chile |
+| GET | `/api/citas/:id` | Detalle de una cita propia |
+| PUT | `/api/citas/:id` | Editar, reprogramar, marcar como realizada o cancelar una cita |
 | POST | `/api/documentos` | Subir un documento |
 | GET | `/api/documentos/registro/:registroMedicoId` | Listar adjuntos de un registro propio |
 | GET | `/api/documentos/:id/archivo` | Abrir un archivo propio |
 | GET | `/api/documentos/:id/archivo?descargar=1` | Descargar conservando el nombre original |
 
-Las rutas de mascotas, vacunas, registros médicos, documentos, desparasitaciones y procedimientos requieren la cabecera `Authorization: Bearer <token>`. La carga de documentos utiliza `multipart/form-data`, con los campos `archivo` y `registroMedicoId`.
+Las rutas de mascotas, vacunas, registros médicos, documentos, desparasitaciones, procedimientos, fichas y citas requieren la cabecera `Authorization: Bearer <token>`. La carga de documentos utiliza `multipart/form-data`, con los campos `archivo` y `registroMedicoId`.
 
 Los archivos de `uploads` se entregan únicamente por las rutas autenticadas de documentos, que verifican la pertenencia de la mascota. La antigua ruta pública `/uploads` devuelve 404. Los archivos ya existentes se conservan y no se necesitan nuevas migraciones.
 

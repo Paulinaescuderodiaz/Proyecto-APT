@@ -40,6 +40,8 @@ model Mascota {
   fechaNacimiento DateTime?
   sexo            String?
   foto            String?
+  microchip       String?   @unique // S6: número del microchip (15 dígitos, norma ISO); único: no puede repetirse entre mascotas
+  fechaMicrochip  DateTime? // S6: fecha en que se implantó el microchip (opcional)
   usuarioId       Int       // guarda el id del usuario dueño de esta mascota
   usuario         Usuario   @relation(fields: [usuarioId], references: [id]) // conecta con Usuario
   createdAt       DateTime  @default(now())
@@ -48,6 +50,7 @@ model Mascota {
   donante Donante? // lado inverso: una mascota puede ser donante (el "?" = como máximo una vez)
   desparasitaciones Desparasitacion[] // lado inverso: una mascota puede tener muchas desparasitaciones
   procedimientos    Procedimiento[]   // lado inverso: una mascota puede tener muchos procedimientos o cirugías
+  citas             Cita[]            // lado inverso: una mascota puede tener muchas citas en la agenda
 }
 
 // Representa cada vacuna aplicada (o por aplicar) a una mascota — S2-HU04
@@ -195,4 +198,23 @@ model Procedimiento {
   recomendaciones String?   // indicaciones posteriores: cuidados, medicamentos, reposo (opcional)
   fechaControl    DateTime? // fecha del control posterior (opcional)
   createdAt       DateTime  @default(now())
+}
+
+// Cita de la agenda del tutor para una de sus mascotas (calendario, cita y aviso previo) — S6
+model Cita {
+  id              Int       @id @default(autoincrement())
+  mascotaId       Int
+  mascota         Mascota   @relation(fields: [mascotaId], references: [id])
+  tipo            String    @default("consulta") // "consulta", "vacuna", "desparasitacion", "procedimiento", "control" u "otro"
+  titulo          String    // qué es la cita (ej: "Control post operatorio")
+  fechaHora       DateTime  // día y hora de la cita
+  lugar           String?   // clínica o dirección (opcional)
+  veterinario     String?   // con quién es la cita (opcional)
+  notas           String?   // observaciones opcionales
+  estado          String    @default("programada") // "programada", "realizada" o "cancelada"
+  avisoHorasAntes Int       @default(24) // con cuántas horas de anticipación se avisa al tutor
+  avisoEnviado    Boolean   @default(false) // true cuando ya se le creó el aviso previo
+  createdAt       DateTime  @default(now())
+
+  @@index([fechaHora]) // acelera las búsquedas del calendario y del aviso previo
 }
