@@ -45,6 +45,14 @@ function errorAviso(horas) {
   return null;
 }
 
+// S6: comprueba que la clínica elegida exista y esté activa en el catálogo. Devuelve el error o null.
+async function errorClinica(clinicaId) {
+  if (!Number.isInteger(clinicaId)) return "Id de clínica inválido";
+  const clinica = await prisma.clinica.findUnique({ where: { id: clinicaId } });
+  if (!clinica || !clinica.activa) return "Clínica no encontrada";
+  return null;
+}
+
 // Día "AAAA-MM-DD" de una fecha, según la hora de Chile (para agrupar el calendario)
 function diaEnChile(fecha) {
   return new Intl.DateTimeFormat("en-CA", {
@@ -64,7 +72,7 @@ function fechaLegible(fecha) {
 async function crearCita(req, res) {
   try {
     const usuarioId = req.usuario.id;
-    const { mascotaId, tipo, titulo, fechaHora, lugar, veterinario, notas, avisoHorasAntes } = req.body;
+    const { mascotaId, tipo, titulo, fechaHora, lugar, veterinario, notas, avisoHorasAntes, clinicaId } = req.body;
 
     if (!mascotaId || !titulo || !fechaHora) {
       return res.status(400).json({ error: "Faltan datos: mascota, título y fecha y hora son obligatorios" });
@@ -94,6 +102,12 @@ async function crearCita(req, res) {
       return res.status(400).json({ error: "El título no puede estar vacío" });
     }
 
+    // S6: la clínica del catálogo es opcional; la cita sigue siendo una agenda personal
+    if (clinicaId != null) {
+      const errClinica = await errorClinica(clinicaId);
+      if (errClinica) return res.status(400).json({ error: errClinica });
+    }
+
     const fecha = aFecha(fechaHora);
     if (!fecha) {
       return res.status(400).json({ error: "La fecha y hora no son válidas" });
@@ -109,6 +123,7 @@ async function crearCita(req, res) {
         tipo: tipo ?? "consulta",
         titulo: titulo.trim(),
         fechaHora: fecha,
+        clinicaId: clinicaId ?? null,
         lugar: lugar?.trim() || null,
         veterinario: veterinario?.trim() || null,
         notas: notas?.trim() || null,
@@ -163,7 +178,7 @@ async function listarCitas(req, res) {
     const citas = await prisma.cita.findMany({
       where: filtro.where,
       orderBy: { fechaHora: "asc" },
-      include: { mascota: { select: { id: true, nombre: true } } },
+      include: { mascota: { select: { id: true, nombre: true } }, clinica: { select: { id: true, nombre: true, comuna: true } } },
     });
 
     res.json(citas);
@@ -197,7 +212,7 @@ async function obtenerCalendario(req, res) {
     const citas = await prisma.cita.findMany({
       where: filtro.where,
       orderBy: { fechaHora: "asc" },
-      include: { mascota: { select: { id: true, nombre: true } } },
+      include: { mascota: { select: { id: true, nombre: true } }, clinica: { select: { id: true, nombre: true, comuna: true } } },
     });
 
     const porDia = new Map();
@@ -226,7 +241,7 @@ async function obtenerCita(req, res) {
 
     const cita = await prisma.cita.findUnique({
       where: { id },
-      include: { mascota: { select: { id: true, nombre: true, usuarioId: true } } },
+      include: { mascota: { select: { id: true, nombre: true, usuarioId: true } }, clinica: { select: { id: true, nombre: true, direccion: true, comuna: true, telefono: true } } },
     });
     if (!cita || cita.mascota.usuarioId !== req.usuario.id) {
       return res.status(404).json({ error: "Cita no encontrada" });
@@ -248,7 +263,7 @@ async function actualizarCita(req, res) {
     if (!Number.isInteger(id)) {
       return res.status(400).json({ error: "Id de cita inválido" });
     }
-    const { tipo, titulo, fechaHora, lugar, veterinario, notas, estado, avisoHorasAntes } = req.body;
+    const { tipo, titulo, fechaHora, lugar, veterinario, notas, estado, avisoHorasAntes, clinicaId } = req.body;
 
     const existente = await prisma.cita.findUnique({ where: { id }, include: { mascota: true } });
     if (!existente || existente.mascota.usuarioId !== req.usuario.id) {
@@ -272,6 +287,12 @@ async function actualizarCita(req, res) {
       errorAviso(avisoHorasAntes);
     if (errorCampos) {
       return res.status(400).json({ error: errorCampos });
+    }
+
+    // undefined = no cambiar; null = quitar la clínica; número = cambiarla
+    if (clinicaId != null) {
+      const errClinica = await errorClinica(clinicaId);
+      if (errClinica) return res.status(400).json({ error: errClinica });
     }
 
     let nuevaFecha = existente.fechaHora;
@@ -299,6 +320,7 @@ async function actualizarCita(req, res) {
         tipo: tipo ?? existente.tipo,
         titulo: titulo?.trim() ?? existente.titulo,
         fechaHora: nuevaFecha,
+        clinicaId: clinicaId === undefined ? existente.clinicaId : clinicaId,
         lugar: texto(lugar, existente.lugar),
         veterinario: texto(veterinario, existente.veterinario),
         notas: texto(notas, existente.notas),

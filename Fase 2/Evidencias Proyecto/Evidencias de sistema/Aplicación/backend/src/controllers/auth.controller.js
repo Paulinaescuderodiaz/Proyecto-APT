@@ -104,7 +104,7 @@ async function login(req, res) {
 
     res.json({
       token,
-      usuario: { id: usuario.id, nombre: usuario.nombre, email: usuario.email },
+      usuario: { id: usuario.id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol },
     });
   } catch (error) {
     console.error(error);
@@ -118,7 +118,7 @@ async function verPerfil(req, res) {
   try {
     const usuario = await prisma.usuario.findUnique({
       where: { id: req.usuario.id }, // el id viene del token
-      select: { id: true, nombre: true, email: true, telefono: true, comuna: true },
+      select: { id: true, nombre: true, email: true, telefono: true, comuna: true, rol: true },
     });
     if (!usuario) {
       return res.status(404).json({ error: "Usuario no encontrado" });
@@ -148,7 +148,7 @@ async function actualizarPerfil(req, res) {
         telefono: telefono !== undefined ? (String(telefono).trim() || null) : undefined,
         comuna: comuna !== undefined ? (String(comuna).trim() || null) : undefined,
       },
-      select: { id: true, nombre: true, email: true, telefono: true, comuna: true },
+      select: { id: true, nombre: true, email: true, telefono: true, comuna: true, rol: true },
     });
     res.json(usuario);
   } catch (error) {

@@ -29,6 +29,9 @@ model Usuario {
   conversacionesComoA Conversacion[] @relation("ConversacionUsuarioA") // conversaciones donde es el participante A
   conversacionesComoB Conversacion[] @relation("ConversacionUsuarioB") // conversaciones donde es el participante B
   mensajesEnviados    Mensaje[]                                       // mensajes que ha escrito
+  rol       String    @default("tutor") // S6: "tutor" (solo lee), "estudiante" (escribe artículos) o "docente" (revisa y administra)
+  articulos          Articulo[] @relation("ArticuloAutor")   // S6: artículos educativos que ha escrito
+  articulosRevisados Articulo[] @relation("ArticuloRevisor") // S6: artículos que ha aprobado o rechazado
 }
 
 // Representa a cada mascota registrada por un usuario
@@ -208,7 +211,9 @@ model Cita {
   tipo            String    @default("consulta") // "consulta", "vacuna", "desparasitacion", "procedimiento", "control" u "otro"
   titulo          String    // qué es la cita (ej: "Control post operatorio")
   fechaHora       DateTime  // día y hora de la cita
-  lugar           String?   // clínica o dirección (opcional)
+  clinicaId       Int?      // S6: clínica del catálogo (opcional; la cita sigue siendo una agenda personal, no una reserva)
+  clinica         Clinica?  @relation(fields: [clinicaId], references: [id])
+  lugar           String?   // clínica o dirección escrita a mano (opcional)
   veterinario     String?   // con quién es la cita (opcional)
   notas           String?   // observaciones opcionales
   estado          String    @default("programada") // "programada", "realizada" o "cancelada"
@@ -217,4 +222,39 @@ model Cita {
   createdAt       DateTime  @default(now())
 
   @@index([fechaHora]) // acelera las búsquedas del calendario y del aviso previo
+}
+
+// Catálogo de clínicas veterinarias. Es solo informativo: no reserva horas ni se conecta con la clínica — S6
+model Clinica {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  direccion String?
+  comuna    String?
+  telefono  String?
+  activa    Boolean  @default(true) // false = ya no aparece en el catálogo, pero las citas antiguas la conservan
+  createdAt DateTime @default(now())
+  citas     Cita[]   // lado inverso: citas que apuntan a esta clínica
+}
+
+// Artículo de la sección educativa: lo escribe un estudiante y un docente lo revisa antes de publicarse — S6
+// No es un foro: los tutores solo leen, no comentan ni responden
+model Articulo {
+  id             Int       @id @default(autoincrement())
+  autorId        Int
+  autor          Usuario   @relation("ArticuloAutor", fields: [autorId], references: [id])
+  titulo         String
+  resumen        String    // texto corto que se ve en el listado
+  contenido      String    // texto completo del artículo
+  categoria      String    // "vacunas", "nutricion", "desparasitacion", "higiene", "comportamiento", "primeros_auxilios", "tenencia_responsable" u "otro"
+  especie        String    @default("todas") // "todas", "perro", "gato" u "otra"
+  portada        String?   // nombre del archivo de la imagen de portada (opcional)
+  estado         String    @default("borrador") // "borrador", "en_revision", "publicado" o "rechazado"
+  motivoRechazo  String?   // por qué el docente lo rechazó, para que el autor lo corrija
+  revisorId      Int?      // docente que lo aprobó o rechazó
+  revisor        Usuario?  @relation("ArticuloRevisor", fields: [revisorId], references: [id])
+  publicadoAt    DateTime? // cuándo se publicó
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([estado, publicadoAt])
 }
