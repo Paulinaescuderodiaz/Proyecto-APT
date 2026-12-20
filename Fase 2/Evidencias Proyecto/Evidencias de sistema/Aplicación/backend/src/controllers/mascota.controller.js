@@ -1,13 +1,57 @@
 const prisma = require("../lib/prisma");
 const { AVISO_VALIDACION_VETERINARIA } = require("../lib/avisos");
 
+// S6: normaliza y valida el número de microchip.
+// Acepta espacios y guiones (ej: "985 112 345 678 901") y los quita. Debe tener 15 dígitos (norma ISO 11784/11785).
+// Devuelve { valor } con el número limpio, o { error } con el mensaje.
+function normalizarMicrochip(texto) {
+  if (typeof texto !== "string") return { error: "El microchip debe ser texto" };
+  const limpio = texto.replace(/[\s-]/g, "");
+  if (!/^\d{15}$/.test(limpio)) {
+    return { error: "El microchip debe tener 15 dígitos" };
+  }
+  return { valor: limpio };
+}
+
+// S6: valida la fecha de implantación del microchip (válida y no futura). Devuelve el error o null.
+function errorFechaMicrochip(fecha) {
+  const f = new Date(fecha);
+  if (isNaN(f.getTime())) return "La fecha del microchip no es válida";
+  if (f > new Date()) return "La fecha del microchip no puede ser futura";
+  return null;
+}
+
+// S6: responde 409 si el número de microchip ya pertenece a OTRA mascota
+async function microchipEnUso(microchip, mascotaId) {
+  const otra = await prisma.mascota.findUnique({ where: { microchip } });
+  return Boolean(otra && otra.id !== mascotaId);
+}
+
 async function crearMascota(req, res) {
   try {
-    const { nombre, especie, raza, fechaNacimiento, sexo, foto } = req.body;
+    const { nombre, especie, raza, fechaNacimiento, sexo, foto, microchip, fechaMicrochip } = req.body;
     const usuarioId = req.usuario.id;
 
     if (!nombre || !especie) {
       return res.status(400).json({ error: "Faltan datos: nombre y especie son obligatorios" });
+    }
+
+    // S6: microchip y su fecha (ambos opcionales)
+    let microchipLimpio = null;
+    if (microchip) {
+      const resultado = normalizarMicrochip(microchip);
+      if (resultado.error) return res.status(400).json({ error: resultado.error });
+      microchipLimpio = resultado.valor;
+      if (await microchipEnUso(microchipLimpio, null)) {
+        return res.status(409).json({ error: "Ese número de microchip ya está registrado" });
+      }
+    }
+    if (fechaMicrochip) {
+      if (!microchipLimpio) {
+        return res.status(400).json({ error: "Indica el número del microchip para registrar su fecha" });
+      }
+      const errorFecha = errorFechaMicrochip(fechaMicrochip);
+      if (errorFecha) return res.status(400).json({ error: errorFecha });
     }
 
     const mascota = await prisma.mascota.create({
@@ -18,6 +62,8 @@ async function crearMascota(req, res) {
         fechaNacimiento: fechaNacimiento ? new Date(fechaNacimiento) : null,
         sexo: sexo || null,
         foto: foto || null,
+        microchip: microchipLimpio,
+        fechaMicrochip: fechaMicrochip ? new Date(fechaMicrochip) : null,
         usuarioId,
       },
     });
@@ -55,7 +101,7 @@ async function actualizarMascota(req, res) {
   try {
     const usuarioId = req.usuario.id;
     const mascotaId = Number(req.params.id);
-    const { nombre, especie, raza, foto, fechaNacimiento, sexo } = req.body;
+    const { nombre, especie, raza, foto, fechaNacimiento, sexo, microchip, fechaMicrochip } = req.body;
 
     const existente = await prisma.mascota.findUnique({ where: { id: mascotaId } });
     if (!existente || existente.usuarioId !== usuarioId) {
@@ -76,6 +122,34 @@ async function actualizarMascota(req, res) {
       return res.status(400).json({ error: "El sexo debe ser macho o hembra" });
     }
 
+    // S6: microchip. undefined = no cambiar; "" o null = quitar el microchip (y su fecha)
+    let nuevoMicrochip = existente.microchip;
+    let nuevaFechaMicrochip = existente.fechaMicrochip;
+    if (microchip !== undefined) {
+      if (microchip) {
+        const resultado = normalizarMicrochip(microchip);
+        if (resultado.error) return res.status(400).json({ error: resultado.error });
+        if (await microchipEnUso(resultado.valor, mascotaId)) {
+          return res.status(409).json({ error: "Ese número de microchip ya está registrado" });
+        }
+        nuevoMicrochip = resultado.valor;
+      } else {
+        nuevoMicrochip = null;
+        nuevaFechaMicrochip = null;
+      }
+    }
+    if (fechaMicrochip !== undefined && nuevoMicrochip) {
+      if (fechaMicrochip) {
+        const errorFecha = errorFechaMicrochip(fechaMicrochip);
+        if (errorFecha) return res.status(400).json({ error: errorFecha });
+        nuevaFechaMicrochip = new Date(fechaMicrochip);
+      } else {
+        nuevaFechaMicrochip = null;
+      }
+    } else if (fechaMicrochip && !nuevoMicrochip) {
+      return res.status(400).json({ error: "Indica el número del microchip para registrar su fecha" });
+    }
+
     const mascota = await prisma.mascota.update({
       where: { id: mascotaId },
       data: {
@@ -86,6 +160,8 @@ async function actualizarMascota(req, res) {
         // undefined = no cambiar; "" o null = borrar el dato
         fechaNacimiento: fechaNacimiento === undefined ? existente.fechaNacimiento : (fechaNacimiento ? new Date(fechaNacimiento) : null),
         sexo: sexo === undefined ? existente.sexo : (sexo ? String(sexo).toLowerCase() : null),
+        microchip: nuevoMicrochip,
+        fechaMicrochip: nuevaFechaMicrochip,
       },
     });
 
