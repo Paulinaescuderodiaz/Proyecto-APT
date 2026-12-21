@@ -35,9 +35,9 @@ Revisión documental: **16 de noviembre de 2026**. Las funciones descritas está
 
 - Confirmar visualmente en el equipo local las etiquetas del estado del refuerzo incorporadas en el PR 14; sus escenarios ya tienen pruebas automatizadas.
 - Consolidar la evaluación de usabilidad y las capturas finales. Las pruebas automatizadas no sustituyen esa evaluación.
-- Definir el contenido y la validación de la sección educativa. Foro y moderación están fuera del alcance web acordado.
+- El backend de la sección educativa (artículos de estudiantes y docentes con flujo borrador, revisión y publicado), los roles y el catálogo de clínicas está implementado y probado, pero aún no tiene pantalla. Foro y comentarios están fuera del alcance acordado.
 - Desarrollar las pantallas del frontend de la ficha con pestañas, el microchip, la desparasitación y los procedimientos. El backend de estos módulos (Sprint 6) ya está implementado y probado, pero aún no tienen pantalla.
-- El backend de la agenda de horas del tutor (citas, calendario y aviso previo mediante notificación interna) está implementado y probado, pero aún no tiene pantalla. Perfil veterinario, integración con clínicas, correo de confirmación y push real son ampliaciones futuras.
+- El backend de la agenda de horas del tutor (citas, calendario y aviso previo mediante notificación interna) está implementado y probado, pero aún no tiene pantalla. La cita puede vincularse de forma opcional a una clínica del catálogo, pero no es una reserva real: el sistema no se comunica con la clínica. Perfil veterinario, reserva real con clínicas, correo de confirmación y push real son ampliaciones futuras.
 - La búsqueda utiliza datos registrados y no certifica compatibilidad ni aptitud para donar: esa evaluación corresponde al equipo veterinario.
 
 ## Tecnologías
@@ -204,12 +204,31 @@ Base local: `http://localhost:3000`.
 | GET | `/api/citas/calendario?mes=AAAA-MM` | Citas del mes agrupadas por día, en hora de Chile |
 | GET | `/api/citas/:id` | Detalle de una cita propia |
 | PUT | `/api/citas/:id` | Editar, reprogramar, marcar como realizada o cancelar una cita |
+| GET | `/api/clinicas` | Catálogo de clínicas activas; filtros opcionales `?comuna=` y `?q=` |
+| GET | `/api/clinicas/:id` | Detalle de una clínica activa |
+| POST | `/api/clinicas` | Agregar una clínica al catálogo (solo docente) |
+| PUT | `/api/clinicas/:id` | Editar o dar de baja una clínica (solo docente) |
+| GET | `/api/usuarios?q=` | Buscar usuarios por nombre o correo, mínimo 3 caracteres (solo docente) |
+| PUT | `/api/usuarios/:id/rol` | Asignar el rol `tutor`, `estudiante` o `docente` (solo docente) |
+| GET | `/api/articulos` | Artículos publicados; filtros `?categoria=`, `?especie=`, `?q=` y paginación `?pagina=&limite=` |
+| GET | `/api/articulos/:id` | Detalle de un artículo publicado (el borrador solo lo ven su autor y los docentes) |
+| GET | `/api/articulos/:id/portada` | Imagen de portada del artículo |
+| GET | `/api/articulos/mios` | Artículos propios con su estado y el motivo de rechazo (estudiante o docente) |
+| POST | `/api/articulos` | Crear un artículo en estado borrador (estudiante o docente) |
+| PUT | `/api/articulos/:id` | Editar un borrador o un artículo rechazado propio |
+| POST | `/api/articulos/:id/portada` | Subir la portada (JPG, PNG o WebP, hasta 2 MB; campo `portada`) |
+| POST | `/api/articulos/:id/enviar` | Enviar el artículo a revisión |
+| GET | `/api/articulos/revision` | Bandeja de artículos en revisión (solo docente) |
+| POST | `/api/articulos/:id/aprobar` | Aprobar y publicar; un docente no puede aprobar su propio artículo |
+| POST | `/api/articulos/:id/rechazar` | Rechazar indicando el `motivo` (mínimo 10 caracteres) |
 | POST | `/api/documentos` | Subir un documento |
 | GET | `/api/documentos/registro/:registroMedicoId` | Listar adjuntos de un registro propio |
 | GET | `/api/documentos/:id/archivo` | Abrir un archivo propio |
 | GET | `/api/documentos/:id/archivo?descargar=1` | Descargar conservando el nombre original |
 
-Las rutas de mascotas, vacunas, registros médicos, documentos, desparasitaciones, procedimientos, fichas y citas requieren la cabecera `Authorization: Bearer <token>`. La carga de documentos utiliza `multipart/form-data`, con los campos `archivo` y `registroMedicoId`.
+Las rutas de mascotas, vacunas, registros médicos, documentos, desparasitaciones, procedimientos, fichas, citas, clínicas, usuarios y artículos requieren la cabecera `Authorization: Bearer <token>`. La carga de documentos utiliza `multipart/form-data`, con los campos `archivo` y `registroMedicoId`.
+
+Los roles son `tutor` (por defecto al registrarse), `estudiante` y `docente`. Nadie puede elegir su propio rol: el primer docente se asigna desde la consola con `docker compose exec api node scripts/asignar-rol.js correo@ejemplo.cl docente`, y desde ahí los docentes asignan los demás roles con `PUT /api/usuarios/:id/rol`.
 
 Los archivos de `uploads` se entregan únicamente por las rutas autenticadas de documentos, que verifican la pertenencia de la mascota. La antigua ruta pública `/uploads` devuelve 404. Los archivos ya existentes se conservan y no se necesitan nuevas migraciones.
 

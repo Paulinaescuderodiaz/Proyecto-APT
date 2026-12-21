@@ -20,6 +20,9 @@ const desparasitacionRoutes = require("./routes/desparasitacion.routes"); // pla
 const procedimientoRoutes = require("./routes/procedimiento.routes"); // procedimientos y cirugías con detalle y recomendaciones
 const fichaRoutes = require("./routes/ficha.routes"); // ficha clínica con pestañas (resumen, consultas, vacunas, desparasitación, procedimientos)
 const citaRoutes = require("./routes/cita.routes"); // agenda de horas del tutor: citas, calendario y aviso previo
+const usuarioRoutes = require("./routes/usuario.routes"); // administración de roles (solo docentes)
+const clinicaRoutes = require("./routes/clinica.routes"); // catálogo de clínicas veterinarias
+const articuloRoutes = require("./routes/articulo.routes"); // sección educativa: artículos de estudiantes revisados por docentes
 const app = express(); // crea la aplicación Express propiamente tal
 const conversacionRoutes = require("./routes/conversacion.routes"); // chat directo entre usuarios
 // --- Middlewares globales ---
@@ -63,6 +66,9 @@ app.use("/api/desparasitaciones", desparasitacionRoutes);    // ej: GET /api/des
 app.use("/api/procedimientos", procedimientoRoutes);         // ej: POST /api/procedimientos
 app.use("/api/fichas", fichaRoutes);                         // ej: GET /api/fichas/mascota/1?pestana=vacunas
 app.use("/api/citas", citaRoutes);                           // ej: GET /api/citas/calendario?mes=2026-12
+app.use("/api/usuarios", usuarioRoutes);                     // ej: PUT /api/usuarios/3/rol
+app.use("/api/clinicas", clinicaRoutes);                     // ej: GET /api/clinicas?comuna=Valparaíso
+app.use("/api/articulos", articuloRoutes);                   // ej: GET /api/articulos?categoria=vacunas
 
 // Se exporta "app" (sin llamar a .listen() aquí) para que:
 // 1) index.js pueda importarla y hacerla escuchar en un puerto real, y
