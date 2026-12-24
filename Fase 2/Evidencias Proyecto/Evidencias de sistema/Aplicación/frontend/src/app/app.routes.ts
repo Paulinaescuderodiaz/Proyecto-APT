@@ -5,6 +5,7 @@ import { isDevMode } from '@angular/core';
 
 // Cada loadComponent carga una página bajo demanda; authGuard protege las pantallas de la cuenta.
 export const routes: Routes = [
+  { path: 'agenda', canActivate: [authGuard], loadComponent: () => import('./bienestar/agenda').then(m => m.AgendaPage) },
   { path: 'clinicas', canActivate: [authGuard], loadComponent: () => import('./bienestar/clinicas').then(m => m.ClinicasPage) },
   {
     // Plantilla inicial de Ionic; el login exitoso lleva a /mascotas.

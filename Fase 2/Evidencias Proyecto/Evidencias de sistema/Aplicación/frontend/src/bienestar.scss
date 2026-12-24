@@ -30,3 +30,8 @@
   .body {white-space:pre-wrap;line-height:1.8;max-width:72ch}
   img.cover {width:100%;max-height:350px;object-fit:contain;border-radius:14px;background:#f6f8f7}
 }
+.ph .month {
+ display:grid; grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,1vw,10px);text-align:center;margin:16px 0;
+ button {padding:4px;flex-direction:column;min-height:55px;border-radius:9px}
+ span {font-size:.75rem}
+}
