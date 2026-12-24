@@ -1,9 +1,19 @@
+import { autor } from './roles';
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
 import { Panel } from './api';
 import { PerfilUsuario } from '../services/auth.service';
 
+export function validarTexto(t: Texto) {
+  for (const [valor, min, max, etiqueta] of [
+    [t.titulo, 5, 150, 'Título'],
+    [t.resumen, 10, 300, 'Resumen'],
+    [t.contenido, 50, 10000, 'Contenido'],
+  ] as const)
+    if (valor.trim().length < min || valor.length > max)
+      throw Error(etiqueta + ' requiere entre ' + min + ' y ' + max + ' caracteres.');
+}
 interface Texto {
   titulo: string;
   contenido: string;
@@ -58,7 +68,70 @@ export class EducacionPage extends Panel {
   lista = signal<Articulo[]>([]);
   detalle = signal<Articulo | null>(null);
   imagen = signal('');
+  autor = autor;
+  vista = 'Biblioteca';
+  borrador?: Texto & { id?: number };
+  archivo?: File;
+  cambiar(v: string) {
+    this.run(async () => {
+      this.volver();
+      this.vista = v;
+      this.lista.set([]);
+      await this.load();
+    });
+  }
+  editar(a?: Articulo) {
+    this.volver();
+    this.borrador = a
+      ? {
+          id: a.id,
+          titulo: a.titulo,
+          resumen: a.resumen,
+          contenido: a.contenido,
+          categoria: a.categoria,
+          especie: a.especie,
+        }
+      : { titulo: '', resumen: '', contenido: '', categoria: 'otro', especie: 'todas' };
+  }
+  guardar() {
+    const b = this.borrador;
+    if (!b) return;
+    this.run(async () => {
+      validarTexto(b);
+      const archivo = this.archivo;
+      if (
+        archivo &&
+        (archivo.size > 2097152 || !['image/png', 'image/jpeg', 'image/webp'].includes(archivo.type))
+      )
+        throw Error('Usa una imagen PNG, JPG o WebP de hasta 2 MB.');
+      const { id, ...texto } = b;
+      const creado = await this.api.save<{ id: number }>('articulos', texto, id);
+      b.id = creado.id;
+      if (archivo) {
+        const form = new FormData();
+        form.append('portada', archivo);
+        try {
+          await this.api.save('articulos/' + b.id + '/portada', form);
+        } catch {
+          throw Error(
+            'Texto guardado. No se pudo subir la portada. Selecciona otra imagen o reintenta.',
+          );
+        }
+      }
+      this.volver();
+      this.vista = 'Mis artículos';
+      await this.load();
+    }, 'Artículo guardado.');
+  }
+  enviar(a: Articulo) {
+    this.run(async () => {
+      await this.api.save('articulos/' + a.id + '/enviar', {});
+      this.volver();
+      await this.load();
+    }, 'Enviado a revisión.');
+  }
   ionViewWillEnter() {
+    this.vista = 'Biblioteca';
     this.volver();
     this.perfil.set(null);
     this.lista.set([]);
@@ -76,6 +149,8 @@ export class EducacionPage extends Panel {
     this.volver();
   }
   volver() {
+    this.borrador = undefined;
+    this.archivo = undefined;
     if (this.imagen()) URL.revokeObjectURL(this.imagen());
     this.imagen.set('');
     this.detalle.set(null);
@@ -83,6 +158,10 @@ export class EducacionPage extends Panel {
     this.message.set('');
   }
   async load(n = 1) {
+    if (this.vista === 'Mis artículos') {
+      this.lista.set(await this.api.get<Articulo[]>('articulos/mios'));
+      return;
+    }
     const res = await this.api.get<Pagina>(
       'articulos?' + consulta(this.q, this.categoria, this.especie, n),
     );

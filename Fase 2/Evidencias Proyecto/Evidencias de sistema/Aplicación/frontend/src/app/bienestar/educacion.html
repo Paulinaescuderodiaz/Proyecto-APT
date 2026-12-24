@@ -10,7 +10,74 @@
     }
 
     <h1>Biblioteca educativa</h1>
-    @if(detalle();as a){
+    @if(perfil();as cuenta){ @if(autor(cuenta)&&!borrador){
+    <nav class="row" aria-label="Educación">
+      @for(tab of ['Biblioteca','Mis artículos'];track tab){<button
+        [attr.aria-pressed]="vista===tab"
+        [disabled]="busy()"
+        (click)="cambiar(tab)"
+      >
+        {{tab}}</button
+      >}
+      <button (click)="editar()" [disabled]="busy()">Nuevo artículo</button>
+    </nav>
+    }} @if(borrador;as b){
+    <form class="panel fields" ngNativeValidate (ngSubmit)="guardar()">
+      <h2 class="wide">Editor de artículos</h2>
+      <label class="wide"
+        >Título (5 a 150 caracteres)<input
+          name="titulo"
+          required
+          minlength="5"
+          maxlength="150"
+          [(ngModel)]="b.titulo"
+      /></label>
+      <label
+        >Categoría<select name="categoria" [(ngModel)]="b.categoria">
+          @for(k of claves;track k){
+          <option [value]="k">{{categorias[k]}}</option>
+          }
+        </select></label
+      >
+      <label
+        >Especie<select name="especie" [(ngModel)]="b.especie">
+          @for(e of especies;track e){
+          <option>{{e}}</option>
+          }
+        </select></label
+      >
+      <label class="wide"
+        >Resumen (10 a 300 caracteres)<textarea
+          name="resumen"
+          required
+          minlength="10"
+          maxlength="300"
+          [(ngModel)]="b.resumen"
+        ></textarea>
+      </label>
+      <label class="wide"
+        >Contenido (50 a 10 000 caracteres)<textarea
+          rows="12"
+          name="contenido"
+          required
+          minlength="50"
+          maxlength="10000"
+          [(ngModel)]="b.contenido"
+        ></textarea>
+      </label>
+      <label class="wide"
+        >Portada opcional · JPG, PNG o WebP hasta 2 MB<input
+          #file
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="archivo=file.files?.[0]"
+      /></label>
+      <div class="row wide">
+        <button [disabled]="busy()">Guardar borrador</button
+        ><button type="button" class="alt" [disabled]="busy()" (click)="volver()">Cancelar</button>
+      </div>
+    </form>
+    }@else if(detalle();as a){
     <button class="alt" (click)="volver()">← Volver al listado</button>
     <article class="panel">
       <p class="caption">{{categorias[a.categoria]}} · {{a.especie}}</p>
@@ -20,8 +87,17 @@
       <p><strong>{{a.resumen}}</strong></p>
       <p class="body">{{a.contenido}}</p>
       <small>{{a.aviso}}</small>
+      @if(vista==='Mis artículos' && (a.estado==='borrador'||a.estado==='rechazado')){
+      @if(a.motivoRechazo){
+      <p>Correcciones solicitadas · {{a.motivoRechazo}}</p>
+      }
+      <div class="row">
+        <button [disabled]="busy()" (click)="editar(a)">Editar artículo</button>
+        <button [disabled]="busy()" (click)="enviar(a)">Enviar a revisión</button>
+      </div>
+      }
     </article>
-    }@else{
+    }@else{ @if(vista==='Biblioteca'){
     <form class="row" (ngSubmit)="buscar()">
       <label
         >Buscar artículos<input
@@ -49,12 +125,15 @@
       <button [disabled]="busy()">Buscar</button>
     </form>
     <p>{{aviso}}</p>
+    } @else {
+    <h2>{{vista}}</h2>
+    }
     <div class="grid">
       @for(a of lista();track a.id){
       <article class="panel">
         <p class="caption">{{categorias[a.categoria]}} · {{a.especie}}</p>
         <h2>{{a.titulo}}</h2>
-        <small>{{a.autor.nombre}}</small>
+        <small>{{a.autor.nombre}} · {{a.estado.replaceAll('_',' ')}}</small>
         <p>{{a.resumen}}</p>
         <button class="alt" (click)="abrir(a.id)">Leer artículo</button>
       </article>
@@ -62,7 +141,7 @@
       <p>No hay artículos disponibles.</p>
       }}
     </div>
-    @if(total>9){
+    @if(vista==='Biblioteca' && total>9){
     <div class="row">
       <button [disabled]="pagina===1||busy()" (click)="buscar(pagina-1)">Anterior</button>
       <span>Página {{pagina}}</span
