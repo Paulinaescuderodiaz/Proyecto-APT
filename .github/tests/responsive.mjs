@@ -2,7 +2,8 @@
 import { chromium } from 'playwright';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { mkdir, writeFile } from 'node:fs/promises';
 const out = process.env.DEMO_OUTPUT || '/tmp/pethub-responsive';
 await mkdir(out, { recursive: true });
 const usuario = {
@@ -31,14 +32,20 @@ const browser = await chromium.launch({
 const p = await browser.newPage();
 p.setDefaultTimeout(10000);
 const fallos = [];
+const auditoria = [];
+const axe = process.env.AUDIT_AXE ? createRequire(import.meta.url).resolve('axe-core/axe.min.js') : null;
 p.on('pageerror', (e) => fallos.push(e.message));
 const go = (r) => p.goto('http://localhost:4200/' + r, { waitUntil: 'domcontentloaded' });
 async function comprobar(r, privada = false) {
   await go(r);
   await p.locator('main:visible').first().waitFor();
   await p.locator('main h1:visible,main h2:visible').first().waitFor();
+  if (r.includes('mascotaId')) await p.locator('app-resumen .stats').waitFor();
+  if (axe) await p.addScriptTag({ path: axe });
   for (const [width, height] of [
+    [1920, 1080],
     [1440, 960],
+    [1024, 768],
     [768, 1024],
     [390, 844],
   ]) {
@@ -59,6 +66,24 @@ async function comprobar(r, privada = false) {
     if (privada) {
       await p.locator(width < 1024 ? 'nav.compacta' : 'aside.sidebar').waitFor();
       if (width < 1024) assert.equal(await p.inputValue('nav.compacta select'), '/' + r.split('?')[0]);
+    }
+    if (axe) {
+      const resultado = await p.evaluate(async () => {
+        const { violations } = await window.axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+        });
+        return violations.map((v) => ({
+          id: v.id,
+          impacto: v.impact,
+          nodos: v.nodes.map((n) => n.target),
+        }));
+      });
+      auditoria.push({
+        vista: r.split('?')[0] + (r.includes('?') ? '-detalle' : ''),
+        width,
+        ...medidas,
+        resultado,
+      });
     }
     await p.screenshot({ path: out + '/' + r.replace(/\?.*/, '-detalle') + '-' + width + '.png' });
   }
@@ -87,6 +112,12 @@ try {
   await p.selectOption('nav.compacta select', '/agenda');
   await p.waitForURL('**/agenda');
   assert.deepEqual(fallos, []);
+  if (axe)
+    assert.deepEqual(
+      auditoria.filter((item) => item.resultado.length),
+      [],
+    );
 } finally {
+  if (axe) await writeFile(out + '/axe.json', JSON.stringify(auditoria, null, 2));
   await browser.close();
 }

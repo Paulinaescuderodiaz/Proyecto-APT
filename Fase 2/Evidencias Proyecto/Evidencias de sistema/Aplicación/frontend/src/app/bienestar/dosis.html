@@ -13,11 +13,7 @@
           <strong
             >{{ tipo === 'interna' ? 'Interna' : 'Externa' }} ·
             {{
-              info.plan[tipo].estado.replaceAll(
-                '_',
-                '
-        '
-              )
+              info.plan[tipo].estado.replaceAll('_', ' ')
             }}</strong
           >
           @if (info.plan[tipo].proximaFecha; as fecha) {

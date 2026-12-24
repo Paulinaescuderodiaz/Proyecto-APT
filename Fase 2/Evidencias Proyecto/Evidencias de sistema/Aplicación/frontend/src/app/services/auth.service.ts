@@ -71,6 +71,7 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem("pethub_token");
     localStorage.removeItem("pethub_usuario");
+    window.dispatchEvent(new Event('pethub-logout'));
   }
 
   // Devuelve null si este navegador aún no tiene un token guardado.

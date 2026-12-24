@@ -45,15 +45,18 @@ export class Panel {
       await task();
       this.message.set(success);
     } catch (e) {
-      this.error.set(
-        e instanceof HttpErrorResponse
-          ? e.error?.error || 'No pudimos conectar. Comprueba tu sesión y vuelve a intentarlo.'
-          : e instanceof Error
-            ? e.message
-            : 'No se pudo completar la operación.',
-      );
+      this.error.set(mensajeError(e));
     } finally {
       this.busy.set(false);
     }
   }
+}
+
+export function mensajeError(e: unknown): string {
+  if (!(e instanceof HttpErrorResponse)) return e instanceof Error ? e.message : 'No se pudo completar la operación.';
+  if (e.status === 401) return 'La sesión venció. Vuelve a iniciar sesión.';
+  if (e.status === 403) return 'Tu cuenta no tiene permiso para esta acción. Actualiza la página.';
+  if (e.status === 0) return 'No hay conexión con el servidor. Intenta de nuevo.';
+  if (e.status >= 500) return 'El servidor no pudo completar la operación. Intenta de nuevo.';
+  return typeof e.error?.error === 'string' ? e.error.error : 'No se pudo completar la operación.';
 }

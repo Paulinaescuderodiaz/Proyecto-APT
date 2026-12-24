@@ -23,7 +23,7 @@ describe('MascotasPage', () => {
         provideRouter([]),
         provideHttpClient(),
 
-        // ngOnInit consulta las mascotas; respondemos con una lista vacía.
+        // Al entrar se consultan las mascotas; respondemos con una lista vacía.
         {
           provide: MascotaService,
           useValue: {
@@ -35,6 +35,7 @@ describe('MascotasPage', () => {
 
     fixture = TestBed.createComponent(MascotasPage);
     component = fixture.componentInstance;
+    component.ionViewWillEnter();
     fixture.detectChanges();
   });
 
@@ -141,5 +142,18 @@ describe('MascotasPage', () => {
     expect(component.microchip).toBe('001234567890123');
     expect(component.guardando).toBe(false);
     expect(component.mostrarFormulario).toBe(true);
+  });
+  it('consulta una vez y distingue un fallo de red de una lista vacía', () => {
+    const servicio = TestBed.inject(MascotaService);
+    servicio.listar = vi.fn().mockReturnValue(throwError(() => new Error('Sin conexión')));
+    component.ionViewWillEnter();
+    fixture.detectChanges();
+    expect(servicio.listar).toHaveBeenCalledTimes(1);
+    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('No se pudo cargar');
+    expect(fixture.nativeElement.querySelector('app-listado')).toBeNull();
+    servicio.listar = () => of([]);
+    component.cargarMascotas();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-listado')).toBeTruthy();
   });
 });

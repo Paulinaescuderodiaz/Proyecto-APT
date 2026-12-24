@@ -103,7 +103,14 @@
       }
     </header>
 
-    @if (mostrarFormulario) {
+    @if (cargandoLista()) {
+      <p role="status">Cargando mascotas…</p>
+    } @else if (errorLista()) {
+      <div class="ph panel">
+        <p role="alert">No se pudo cargar la lista de mascotas.</p>
+        <button type="button" (click)="cargarMascotas()">Reintentar</button>
+      </div>
+    } @else if (mostrarFormulario) {
     <section class="formulario" aria-labelledby="titulo-formulario">
       <h2 id="titulo-formulario">
         {{ editandoId !== null ? 'Editar mascota' : 'Agregar mascota' }}

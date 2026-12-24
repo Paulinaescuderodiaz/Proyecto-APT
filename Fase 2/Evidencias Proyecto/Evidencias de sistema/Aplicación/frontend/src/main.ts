@@ -1,7 +1,8 @@
+import { sesionInterceptor } from "./app/services/sesion.interceptor";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { RouteReuseStrategy, provideRouter, withComponentInputBinding, withPreloading, PreloadAllModules } from "@angular/router";
 import { IonicRouteStrategy, provideIonicAngular } from "@ionic/angular";
-import { provideHttpClient } from "@angular/common/http";
+import { provideHttpClient, withInterceptors } from "@angular/common/http";
 
 import { routes } from "./app/app.routes";
 import { AppComponent } from "./app/app.component";
@@ -14,6 +15,6 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     // Permite inyectar HttpClient en AuthService y MascotaService.
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([sesionInterceptor])),
   ],
 });

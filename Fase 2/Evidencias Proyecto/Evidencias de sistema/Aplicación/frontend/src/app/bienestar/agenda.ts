@@ -1,8 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
 import { Panel } from './api';
-import { PerfilUsuario } from '../services/auth.service';
+
 
 import type { Clinica } from './clinicas';
 interface Mascota {
@@ -59,7 +59,8 @@ export class AgendaPage extends Panel {
   local = local;
   mes = local(new Date().toISOString()).slice(0, 7);
   dia = '';
-  dias = dias;
+  fechas = dias(this.mes);
+  private totales = computed(() => new Map(this.data().dias.map(d => [d.fecha, d.citas.length])));
   data = signal<Mes>({ total: 0, dias: [] });
   mascotas = signal<Mascota[]>([]);
   clinicas = signal<Clinica[]>([]);
@@ -83,6 +84,7 @@ export class AgendaPage extends Panel {
     });
   }
   async load() {
+    this.fechas = dias(this.mes);
     this.data.set(
       await this.api.get<Mes>(
         'citas/calendario?mes=' + this.mes + (this.filtro ? '&mascotaId=' + this.filtro : ''),
@@ -100,7 +102,7 @@ export class AgendaPage extends Panel {
     return ((new Date(this.mes + '-01T00:00:00Z').getUTCDay() + 6) % 7) + 1;
   }
   cantidad(d: string) {
-    return this.data().dias.find((i) => i.fecha === d)?.citas.length || 0;
+    return this.totales().get(d) ?? 0;
   }
   mover(delta: number) {
     this.run(async () => {
@@ -144,7 +146,7 @@ export class AgendaPage extends Panel {
           tipo,
           estado,
           mascotaId,
-          clinicaId,
+          clinicaId: c.id && clinicaId === c.clinica?.id ? undefined : clinicaId,
           lugar,
           notas,
           veterinario,

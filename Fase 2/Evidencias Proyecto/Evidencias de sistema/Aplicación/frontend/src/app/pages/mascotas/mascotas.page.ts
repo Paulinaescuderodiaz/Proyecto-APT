@@ -1,8 +1,9 @@
+import { Subscription } from 'rxjs';
 import {ListadoComponent} from './listado';
 import { ProcedimientosComponent } from '../../bienestar/procedimientos';
 import { DosisComponent } from '../../bienestar/dosis';
 import { ResumenComponent } from '../../bienestar/resumen';
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
 import { MascotaService } from '../../services/mascota.service';
@@ -44,7 +45,7 @@ export interface Mascota {
   ],
 
 })
-export class MascotasPage implements OnInit {
+export class MascotasPage {
   private mascotaService = inject(MascotaService);
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
@@ -78,9 +79,12 @@ export class MascotasPage implements OnInit {
   // null significa alta nueva; un id indica que el formulario está editando una mascota existente.
   editandoId: number | null = null;
 
-  // Carga inicial del componente.
-  ngOnInit(): void {
-    this.cargarMascotas();
+  cargandoLista = signal(false);
+  errorLista = signal(false);
+  private consulta?: Subscription;
+
+  ionViewWillLeave() {
+    this.consulta?.unsubscribe();
   }
 
   // Al entrar, restablece la vista y consulta las mascotas del usuario.
@@ -93,8 +97,14 @@ export class MascotasPage implements OnInit {
 
   // Carga las mascotas y abre la ficha solicitada desde Inicio.
   cargarMascotas(): void {
-    this.mascotaService.listar().subscribe({
+    this.consulta?.unsubscribe();
+    this.mascotas = [];
+    this.seccion = "Ver todo";
+    this.cargandoLista.set(true);
+    this.errorLista.set(false);
+    this.consulta = this.mascotaService.listar().subscribe({
       next: (mascotasBackend) => {
+        this.cargandoLista.set(false);
         this.mascotas = mascotasBackend.map((m) => ({
           id: m.id,
           nombre: m.nombre,
@@ -121,8 +131,9 @@ export class MascotasPage implements OnInit {
 
         this.cdr.detectChanges();
       },
-      error: (error) => {
-        console.error('Error al cargar las mascotas', error);
+      error: () => {
+        this.cargandoLista.set(false);
+        this.errorLista.set(true);
       },
     });
   }

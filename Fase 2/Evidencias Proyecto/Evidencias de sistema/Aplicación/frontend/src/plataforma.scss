@@ -193,3 +193,34 @@ app-bienvenida .alternativa {
 .ph.page .panel h3 {
   margin-top: 12px;
 }
+
+// El calendario y el detalle diario comparten el ancho disponible en escritorio.
+@media (min-width: 1200px) {
+  .agenda-mes {
+    display:grid;
+    grid-template-columns:minmax(0, 1.45fr) minmax(290px, 1fr);
+    gap:24px;
+    align-items:start;
+    > section:last-child {margin-top:16px}
+  }
+}
+@media (min-width: 1500px) {
+  .con-sidebar ion-content :is(main.inicio,main.ph.page,main.pagina) {
+    max-width: min(92%, 1440px);
+    padding-inline: 36px;
+  }
+  .con-sidebar :is(app-notificaciones,app-conversaciones) ion-content main.pagina {
+    max-width: 980px;
+  }
+  app-mascotas .pagina section[aria-labelledby="titulo-detalle"] {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    align-items:start;
+    > * {grid-column:1/-1; min-width:0}
+    > :is(app-resumen,.formulario) {grid-column:span 1}
+    > app-resumen .panel {margin:0}
+    > :is(app-dosis,app-procedimientos) {width:100%;max-width:1000px;margin:auto}
+    > .volver {justify-self:start}
+  }
+}

@@ -1,9 +1,11 @@
 <div class="lista-mascotas">
   @for (mascota of mascotas; track mascota.id) {
+    <article class="ficha-inicio">
     <a
       class="tarjeta-mascota"
       routerLink="/mascotas"
       [queryParams]="{ mascotaId: mascota.id }"
+      [attr.aria-describedby]="'inicio-datos-' + mascota.id"
       [attr.aria-label]="'Ver ficha de ' + mascota.nombre"
     >
       <div class="foto-mascota">
@@ -23,9 +25,10 @@
 
       <div class="datos-mascota">
         <h3>{{ mascota.nombre }}</h3>
-        <p>{{ mascota.raza || mascota.especie }}</p>
       </div>
     </a>
+        <p [id]="'inicio-datos-' + mascota.id">{{ mascota.raza || mascota.especie }}</p>
+    </article>
   }
 
   <a class="tarjeta-agregar" routerLink="/mascotas">

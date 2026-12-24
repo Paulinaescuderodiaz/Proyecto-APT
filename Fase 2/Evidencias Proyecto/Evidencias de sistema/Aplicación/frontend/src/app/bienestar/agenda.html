@@ -28,7 +28,7 @@
         </select></label
       >
       <button [disabled]="busy() || !!form || !mascotas().length" (click)="editar()">Nueva cita</button>
-      @if (!busy() && !mascotas().length) {
+      @if (!busy() && !error() && !mascotas().length) {
         <p>Agrega una mascota para registrar citas.</p>
       }
     </div>
@@ -96,6 +96,7 @@
         </div>
       </form>
     }
+    <div class="agenda-mes">
     <section class="panel">
       <div class="row">
         <button class="alt" aria-label="Mes anterior" [disabled]="busy()" (click)="mover(-1)">‹</button
@@ -107,7 +108,7 @@
         @for (d of ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do']; track d) {
           <b>{{ d }}</b>
         }
-        @for (d of dias(mes); track d) {
+        @for (d of fechas; track d) {
           <button
             [style.gridColumnStart]="$first ? inicio : null"
             [attr.aria-label]="d + ' · ' + cantidad(d) + ' citas'"
@@ -125,8 +126,9 @@
         <button class="alt" (click)="dia = ''">Mostrar todo el mes</button>
       }
     </section>
+    <section aria-label="Citas del período">
     <h2>{{ dia || 'Citas del mes' }}</h2>
-    @if (!busy() && !(dia ? cantidad(dia) : data().total)) {
+    @if (!busy() && !error() && !(dia ? cantidad(dia) : data().total)) {
       <p>Sin citas para este período.</p>
     }
     @for (d of data().dias; track d.fecha) {
@@ -143,5 +145,7 @@
         }
       }
     }
+    </section>
+    </div>
   </main></ion-content
 >

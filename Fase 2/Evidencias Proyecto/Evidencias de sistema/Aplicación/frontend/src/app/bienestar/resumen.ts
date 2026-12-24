@@ -1,5 +1,5 @@
 import { Component, input, signal, OnChanges } from '@angular/core';
-import { Panel } from './api';
+import { Panel, mensajeError } from './api';
 interface Resumen {
   conteos: { consultas: number; vacunas: number; procedimientos: number; desparasitaciones: number };
   ultimaConsulta?: { diagnostico: string; fecha: string };
@@ -40,16 +40,20 @@ export class ResumenComponent extends Panel implements OnChanges {
   mascota = input.required<number>();
   data = signal<Resumen | null>(null);
   hora = (iso: string) => new Date(iso).toLocaleString('es-CL', { timeZone: 'America/Santiago' });
-  ngOnChanges() {
+  private peticion = 0;
+  async ngOnChanges() {
+    const turno = ++this.peticion;
+    const mascota = this.mascota();
+    this.busy.set(true);
+    this.error.set('');
     this.data.set(null);
-    this.run(async () => {
-      this.data.set(
-        (
-          await this.api.get<{ resumen: Resumen }>(
-            'fichas/mascota/' + this.mascota() + '?pestana=resumen',
-          )
-        ).resumen,
-      );
-    });
+    try {
+      const { resumen } = await this.api.get<{resumen:Resumen}>('fichas/mascota/'+mascota+'?pestana=resumen');
+      if (turno === this.peticion) this.data.set(resumen);
+    } catch (error) {
+      if (turno === this.peticion) this.error.set(mensajeError(error));
+    } finally {
+      if (turno === this.peticion) this.busy.set(false);
+    }
   }
 }
