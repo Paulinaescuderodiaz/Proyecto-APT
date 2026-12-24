@@ -443,4 +443,26 @@ describe("Sección educativa - artículos revisados por docentes - Sprint 6", ()
     expect(publica.headers["content-type"]).toMatch(/image\/png/);
     expect((await request(app).get("/api/articulos/99999999/portada").set(t("tutor"))).status).toBe(404);
   });
+
+  test("dos decisiones simultáneas producen una única resolución y aviso", async () => {
+    const a = await A("estudiante2", {titulo:"Revisión simultánea " + sufijo});
+    await request(app).post('/api/articulos/' + a.id + '/enviar').set(t('estudiante2')).expect(200);
+    const decisiones = await Promise.all(['docente','docente2'].map(rol =>
+      request(app).post('/api/articulos/' + a.id + '/aprobar').set(t(rol))));
+    expect(decisiones.map(r=>r.status).sort()).toEqual([200,409]);
+    const avisos = await prisma.notificacion.count({where:{usuarioId:usuarioId.bestudiante2,mensaje:{contains:a.titulo}}});
+    expect(avisos).toBe(1);
+  });
+
+  test("la portada exige contenido de imagen y la extensión deriva del formato", async () => {
+    const a = await A("estudiante");
+    const enviar = (buffer) => request(app).post('/api/articulos/' + a.id + '/portada')
+      .set(t('estudiante')).attach('portada',buffer,{filename:'ejemplo.dat',contentType:'image/png'});
+    expect((await enviar(Buffer.from('dato de prueba'))).status).toBe(400);
+    expect((await enviar(PNG)).body.portada).toMatch(/\.png$/);
+    const r=await request(app).get('/api/articulos/'+a.id+'/portada').set(t('estudiante'));
+    expect(r.headers['content-type']).toMatch(/^image\/png/);
+    expect(r.headers['x-content-type-options']).toBe('nosniff');
+  });
+
 });
