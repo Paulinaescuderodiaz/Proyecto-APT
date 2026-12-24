@@ -31,7 +31,7 @@ app-mascotas {
   }
 }
 @media (min-width: 740px) {
-  app-bienvenida ion-content main.bienvenida {
+  app-bienvenida.ion-page ion-content main.bienvenida {
     max-width: 1120px;
     flex-direction: row;
     align-items: center;
@@ -46,7 +46,7 @@ app-mascotas {
   app-bienvenida ion-content .bienvenida .contenido {
     justify-content: center;
   }
-  app-registro main.registro-layout {
+  app-registro.ion-page main.registro-layout {
     max-width: 560px;
     min-height: auto;
     margin: 5vh auto;

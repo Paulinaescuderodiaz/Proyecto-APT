@@ -47,6 +47,10 @@ async function comprobar(r, privada = false) {
       await document.fonts.ready;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
+    if (r === 'bienvenida') {
+      const direccion = await p.locator('main').evaluate((el) => getComputedStyle(el).flexDirection);
+      assert.equal(direccion, width >= 740 ? 'row' : 'column');
+    }
     const medidas = await p
       .locator('main:visible')
       .first()

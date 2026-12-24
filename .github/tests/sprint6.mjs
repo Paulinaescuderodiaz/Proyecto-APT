@@ -54,6 +54,10 @@ async function login(email) {
 }
 try {
   await login(alumno);
+  await go('educacion');
+  await p.getByRole('button', { name: 'Buscar', exact: true }).waitFor();
+  await p.locator('[role=status]').waitFor({ state: 'hidden' });
+  assert.equal(await p.getByRole('button', { name: 'Nuevo artículo' }).count(), 0);
   await go('mascotas');
   await click('Ver ficha de Luna');
   await click('Resumen');
@@ -67,6 +71,10 @@ try {
     await click('Guardar dosis');
     await see('Producto ' + tipo);
   }
+  await p.getByRole('button', { name: 'Editar dosis' }).first().click();
+  await fill('peso', '4.2');
+  await click('Guardar dosis');
+  await p.getByText('4.2 kg').waitFor();
   await click('Procedimientos');
   for (const tipo of ['procedimiento', 'cirugia']) {
     await click('Registrar procedimiento o cirugía');
@@ -78,6 +86,12 @@ try {
   }
   await click('Resumen');
   await see('2 procedimientos');
+  await click('Procedimientos');
+  await p.getByRole('button', { name: 'Editar procedimiento' }).first().click();
+  await fill('control', '2026-02-20');
+  await click('Guardar procedimiento');
+  await see('Control · 2026-02-20');
+  await click('Resumen');
   await see('2 desparasitaciones');
   console.log('Ficha y tratamientos OK');
   await login(docente);
@@ -99,6 +113,14 @@ try {
   await fill('buscar', nombre);
   await click('Buscar');
   await see(nombre);
+  await p
+    .locator('article')
+    .filter({ hasText: nombre })
+    .getByRole('button', { name: 'Editar clínica' })
+    .click();
+  await fill('direccion', 'Avenida de prueba 45');
+  await click('Guardar clínica');
+  await p.locator('article').filter({ hasText: nombre }).getByText('Avenida de prueba 45').waitFor();
   console.log('Catálogo OK');
   await login(alumno);
   await go('agenda');
@@ -120,6 +142,7 @@ try {
 
   await go('educacion');
   await click('Nuevo artículo');
+  assert.equal(await p.getByRole('button', { name: 'Revisión docente' }).count(), 0);
   const title = 'Guía de prueba ' + randomUUID().slice(0, 8);
   await fill('titulo', title);
   await fill('resumen', 'Resumen de demostración');
