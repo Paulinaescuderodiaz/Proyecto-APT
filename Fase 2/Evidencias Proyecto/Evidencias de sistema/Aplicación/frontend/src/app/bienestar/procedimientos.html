@@ -1,0 +1,56 @@
+<section class="ph panel">
+  <h2>Procedimientos</h2>
+  @if(error()){
+  <p role="alert">{{error()}}</p>
+  } @if(message()){
+  <p role="status">{{message()}}</p>
+  } @if(form;as r){
+  <form class="fields" ngNativeValidate (ngSubmit)="save(r)">
+    <label
+      >Tipo<select name="tipo" [(ngModel)]="r.tipo">
+        <option value="procedimiento">Procedimiento</option>
+        <option value="cirugia">Cirugía</option>
+      </select></label
+    >
+    <label
+      >Nombre del procedimiento<input name="nombre" required maxlength="150" [(ngModel)]="r.nombre"
+    /></label>
+    <label
+      >Fecha del procedimiento<input name="fecha" type="date" required [(ngModel)]="r.fecha"
+    /></label>
+    <label>Fecha de control<input name="control" type="date" [(ngModel)]="r.fechaControl" /></label>
+    <label>Veterinario<input name="veterinario" maxlength="100" [(ngModel)]="r.veterinario" /></label>
+    <label>Clínica<input name="clinica" maxlength="100" [(ngModel)]="r.clinica" /></label>
+    <label>Anestesia<input name="anestesia" maxlength="100" [(ngModel)]="r.anestesia" /></label>
+    <label>Detalle<textarea name="detalle" maxlength="2000" [(ngModel)]="r.detalle"></textarea></label>
+    <label
+      >Recomendaciones<textarea
+        name="recomendaciones"
+        maxlength="1000"
+        [(ngModel)]="r.recomendaciones"
+      ></textarea>
+    </label>
+    <div class="row wide">
+      <button [disabled]="busy()">Guardar procedimiento</button
+      ><button class="alt" type="button" (click)="form=undefined">Cancelar</button>
+    </div>
+  </form>
+  }@else{<button (click)="edit()">Registrar procedimiento o cirugía</button>} @for(r of lista();track
+  r.id){
+  <article class="panel">
+    <span class="tag">{{r.tipo==='cirugia'?'Cirugía':'Procedimiento'}} · {{r.fecha.slice(0,10)}}</span>
+    <h3>{{r.nombre}}</h3>
+    <p>{{r.veterinario}} {{r.clinica}}</p>
+    <p>{{r.detalle}}</p>
+    @if(r.anestesia){
+    <p>Anestesia · {{r.anestesia}}</p>
+    } @if(r.recomendaciones){
+    <p>Recomendaciones · {{r.recomendaciones}}</p>
+    } @if(r.fechaControl){
+    <p>Control · {{r.fechaControl.slice(0,10)}}</p>
+    } <button class="alt" [disabled]="!!form" (click)="edit(r)">Editar procedimiento</button>
+  </article>
+  }@empty{@if(!busy()&&!error()){
+  <p>Sin procedimientos ni cirugías.</p>
+  }}
+</section>

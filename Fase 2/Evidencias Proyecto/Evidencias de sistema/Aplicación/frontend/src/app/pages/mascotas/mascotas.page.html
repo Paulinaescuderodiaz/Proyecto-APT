@@ -76,6 +76,9 @@
       <!-- HU05: historial médico de la mascota seleccionada. -->
       <app-historial-medico [mascotaId]="mascota.id"></app-historial-medico>
       }
+      @if (seccion === "Procedimientos" || seccion === "Ver todo") {
+        <ph-procedimientos [mascota]="mascota.id" (guardado)="revision = revision + 1" />
+      }
       @if (seccion === "Desparasitación" || seccion === "Ver todo") {
         <ph-dosis [mascota]="mascota.id" (guardado)="revision = revision + 1" />
       }
