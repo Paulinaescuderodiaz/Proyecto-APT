@@ -7,7 +7,7 @@ interface Resumen {
   proximaCita?: { titulo: string; fechaHora: string };
 }
 @Component({
-  selector: 'ph-resumen',
+  selector: 'app-resumen',
   template: ` <section class="ph panel">
     <h2>Ficha clínica</h2>
     @if (error()) {

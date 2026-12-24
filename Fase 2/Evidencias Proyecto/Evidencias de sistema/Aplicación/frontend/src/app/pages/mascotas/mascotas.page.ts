@@ -1,3 +1,4 @@
+import {ListadoComponent} from './listado';
 import { ProcedimientosComponent } from '../../bienestar/procedimientos';
 import { DosisComponent } from '../../bienestar/dosis';
 import { ResumenComponent } from '../../bienestar/resumen';
@@ -11,7 +12,7 @@ import { VacunasComponent } from '../../components/vacunas.component';
 import { Donante } from '../../services/donante.service';
 import { DonanteComponent } from '../../components/donante.component';
 // Modelo de la vista: los valores null de la API se convierten en cadenas vacías al cargar.
-interface Mascota {
+export interface Mascota {
   id: number;
   nombre: string;
   especie: string;
@@ -30,7 +31,7 @@ interface Mascota {
   standalone: true,
   templateUrl: './mascotas.page.html',
   styleUrls: ['./mascotas.page.scss'],
-  imports: [
+  imports: [ListadoComponent,
     IonContent,
     ResumenComponent,
     ProcedimientosComponent,

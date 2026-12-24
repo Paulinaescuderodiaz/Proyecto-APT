@@ -20,7 +20,7 @@ export function validar(r: Registro) {
     throw Error('El control debe ser posterior al procedimiento.');
 }
 @Component({
-  selector: 'ph-procedimientos',
+  selector: 'app-procedimientos',
   imports: [FormsModule],
   templateUrl: './procedimientos.html',
 })

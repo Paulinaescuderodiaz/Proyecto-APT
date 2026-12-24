@@ -1,3 +1,5 @@
+import {RedComponent} from './red';
+import {CabeceraComponent} from './cabecera';
 import {
   Component,
   ChangeDetectorRef,
@@ -7,7 +9,7 @@ import { ListaMascotasInicioComponent } from './lista-mascotas-inicio.component'
 import { MenuInicioComponent } from './menu-inicio.component';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonFooter, IonIcon } from '@ionic/angular';
+import { IonContent, IonFooter } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   pawOutline,
@@ -32,7 +34,7 @@ import {
   standalone: true,
   templateUrl: './home.page.html',
   styleUrls: ['./home.page.scss'],
-  imports: [IonContent, IonFooter, IonIcon, RouterLink, DatePipe, ListaMascotasInicioComponent, MenuInicioComponent],
+  imports: [RedComponent, CabeceraComponent, IonContent, IonFooter, RouterLink, DatePipe, ListaMascotasInicioComponent, MenuInicioComponent],
 })
 export class HomePage implements OnDestroy {
   nombreUsuario = '';

@@ -29,7 +29,7 @@ export function validar(d: Dosis) {
   if (d.fechaProximaDosis && d.fechaProximaDosis <= d.fechaAplicacion)
     throw Error('La próxima dosis debe ser posterior a la aplicación.');
 }
-@Component({ selector: 'ph-dosis', imports: [FormsModule], templateUrl: './dosis.html' })
+@Component({ selector: 'app-dosis', imports: [FormsModule], templateUrl: './dosis.html' })
 export class DosisComponent extends Panel implements OnInit {
   mascota = input.required<number>();
   guardado = output();

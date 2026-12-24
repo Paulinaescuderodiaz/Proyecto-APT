@@ -15,7 +15,7 @@ export function filtro(q: string, comuna: string) {
   return new URLSearchParams({ q: q.trim(), comuna: comuna.trim() }).toString();
 }
 @Component({
-  selector: 'ph-clinicas',
+  selector: 'app-clinicas',
   imports: [IonContent, FormsModule],
   templateUrl: './clinicas.html',
 })

@@ -1,0 +1,39 @@
+<section aria-label="Lista de mascotas">
+  <!-- Cada tarjeta abre la ficha de la mascota correspondiente. -->
+  @for (mascota of mascotas(); track mascota.id) {
+    <button
+      type="button"
+      class="tarjeta"
+      [attr.aria-label]="'Ver ficha de ' + mascota.nombre"
+      (click)="abrir.emit(mascota)"
+    >
+      <div class="avatar" aria-hidden="true">
+        @if (mascota.foto) {
+          <img [src]="mascota.foto" alt="" />
+        } @else {
+          {{ mascota.especie === 'Perro' ? '🐶' : '🐱' }}
+        }
+      </div>
+
+      <div class="datos">
+        <h2>{{ mascota.nombre }}</h2>
+        <p>
+          {{ mascota.especie }}
+          @if (mascota.raza) {
+            · {{ mascota.raza }}
+          }
+        </p>
+        <span class="etiqueta">Mi compañero</span>
+      </div>
+    </button>
+  } @empty {
+    <!-- Estado vacío cuando no hay mascotas en el listado. -->
+    <div class="vacio">
+      <div class="huella" aria-hidden="true">🐾</div>
+      <h2>Tu familia peluda va aquí</h2>
+      <p>Agrega a tu primera mascota y comienza a organizar su cuidado.</p>
+
+      <button type="button" class="primario" (click)="agregar.emit()">Agregar mascota</button>
+    </div>
+  }
+</section>

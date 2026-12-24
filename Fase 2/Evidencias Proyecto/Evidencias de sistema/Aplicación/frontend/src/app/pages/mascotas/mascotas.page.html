@@ -27,7 +27,7 @@
         }
       </nav>
       @if (seccion === 'Resumen' || seccion === 'Ver todo') {
-      <ph-resumen [revision]="revision" [mascota]="mascota.id" />
+      <app-resumen [revision]="revision" [mascota]="mascota.id" />
       <section class="formulario" aria-labelledby="titulo-datos">
         <h2 id="titulo-datos">Sus datos</h2>
 
@@ -77,10 +77,10 @@
       <app-historial-medico [mascotaId]="mascota.id"></app-historial-medico>
       }
       @if (seccion === "Procedimientos" || seccion === "Ver todo") {
-        <ph-procedimientos [mascota]="mascota.id" (guardado)="revision = revision + 1" />
+        <app-procedimientos [mascota]="mascota.id" (guardado)="revision = revision + 1" />
       }
       @if (seccion === "Desparasitación" || seccion === "Ver todo") {
-        <ph-dosis [mascota]="mascota.id" (guardado)="revision = revision + 1" />
+        <app-dosis [mascota]="mascota.id" (guardado)="revision = revision + 1" />
       }
     </section>
     } @else {
@@ -188,45 +188,7 @@
       </form>
     </section>
     } @else {
-    <section aria-label="Lista de mascotas">
-      <!-- Cada tarjeta abre la ficha de la mascota correspondiente. -->
-      @for (mascota of mascotas; track mascota.id) {
-      <button type="button" class="tarjeta" [attr.aria-label]="'Ver ficha de ' + mascota.nombre"
-        (click)="verDetalle(mascota)">
-        <div class="avatar" aria-hidden="true">
-          @if (mascota.foto) {
-          <img [src]="mascota.foto" alt="" />
-          } @else {
-          {{ mascota.especie === 'Perro' ? '🐶' : '🐱' }}
-          }
-        </div>
-
-        <div class="datos">
-          <h2>{{ mascota.nombre }}</h2>
-          <p>
-            {{ mascota.especie }}
-            @if (mascota.raza) {
-            · {{ mascota.raza }}
-            }
-          </p>
-          <span class="etiqueta">Mi compañero</span>
-        </div>
-      </button>
-      } @empty {
-      <!-- Estado vacío cuando no hay mascotas en el listado. -->
-      <div class="vacio">
-        <div class="huella" aria-hidden="true">🐾</div>
-        <h2>Tu familia peluda va aquí</h2>
-        <p>
-          Agrega a tu primera mascota y comienza a organizar su cuidado.
-        </p>
-
-        <button type="button" class="primario" (click)="abrirFormulario()">
-          Agregar mascota
-        </button>
-      </div>
-      }
-    </section>
+    <app-listado [mascotas]="mascotas" (abrir)="verDetalle($event)" (agregar)="abrirFormulario()" />
     }
     }
   </main>

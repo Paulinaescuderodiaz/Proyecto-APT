@@ -1,38 +1,17 @@
 <ion-content>
   <main class="inicio">
-    <header class="cabecera">
-      <a class="marca" routerLink="/home" aria-label="Pethub, inicio">
-        <span class="marca-icono">
-          <ion-icon name="paw-outline" aria-hidden="true"></ion-icon>
-        </span>
-        Pet<span>hub</span>
-      </a>
-
-      <div class="acciones-cabecera">
-        <a routerLink="/conversaciones" aria-label="Mis conversaciones">
-          <ion-icon
-            name="chatbubble-outline"
-            aria-hidden="true"
-          ></ion-icon>
-        </a>
-
-        <a
-          routerLink="/notificaciones"
-          aria-label="Notificaciones de solicitudes de sangre"
-        >
-          <ion-icon
-            name="notifications-outline"
-            aria-hidden="true"
-          ></ion-icon>
-        </a>
-      </div>
-    </header>
+    <app-cabecera />
 
     <section class="bienvenida" aria-labelledby="titulo-inicio">
       <p>Hola{{ nombreUsuario ? ', ' + nombreUsuario : '' }} 👋</p>
       <h1 id="titulo-inicio">Tus mascotas te esperan</h1>
     </section>
 
+    <nav class="ph row" aria-label="Accesos rápidos">
+      <a class="action" routerLink="/agenda">Mi agenda</a>
+      <a class="action" routerLink="/clinicas">Buscar clínicas</a>
+      <a class="action" routerLink="/educacion">Biblioteca educativa</a>
+    </nav>
     <!-- HU07: avisos devueltos por el backend para esta cuenta. -->
     <section class="seccion" aria-labelledby="titulo-recordatorios">
       <div class="titulo-seccion">
@@ -95,26 +74,6 @@
       }
     </section>
 
-    <section class="acciones-principales" aria-label="Donaciones">
-      <a class="accion solicitar" routerLink="/solicitudes-sangre">
-        <span class="icono-accion">
-          <ion-icon name="water-outline" aria-hidden="true"></ion-icon>
-        </span>
-        <span class="accion-etiqueta">Solicitar</span>
-        <strong>Necesito un donante</strong>
-        <span class="ayuda-accion">Publicar y gestionar solicitudes</span>
-      </a>
-
-      <a class="accion donar" routerLink="/mascotas">
-        <span class="icono-accion">
-          <ion-icon name="heart-outline" aria-hidden="true"></ion-icon>
-        </span>
-        <span class="accion-etiqueta">Inscribir</span>
-        <strong>Mi mascota donante</strong>
-        <span class="ayuda-accion">Selecciona una mascota y abre su ficha</span>
-      </a>
-    </section>
-
     <section class="seccion" aria-labelledby="titulo-mascotas">
       <div class="titulo-seccion">
         <h2 id="titulo-mascotas">Mis mascotas</h2>
@@ -151,26 +110,7 @@
       }
     </section>
 
-    <section class="seccion" aria-labelledby="titulo-solicitudes">
-      <div class="titulo-seccion">
-        <h2 id="titulo-solicitudes">Red de donantes</h2>
-        <a routerLink="/solicitudes-sangre">Mis solicitudes</a>
-      </div>
-
-      <div class="solicitudes-vacias">
-        <span class="icono-solicitudes">
-          <ion-icon name="heart-outline" aria-hidden="true"></ion-icon>
-        </span>
-        <h3>Encuentra un posible donante</h3>
-        <p>
-          Busca por especie y grupo sanguíneo. Puedes indicar una comuna
-          para ver primero los donantes de esa zona.
-        </p>
-        <a class="buscar-donantes" routerLink="/buscar-donantes">
-          Buscar donantes
-        </a>
-      </div>
-    </section>
+    <app-red />
   </main>
 </ion-content>
 

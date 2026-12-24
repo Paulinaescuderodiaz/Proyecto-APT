@@ -4,7 +4,7 @@ import { PerfilUsuario } from '../services/auth.service';
 import { Panel } from './api';
 export const autor = (p: PerfilUsuario) => p.rol === 'estudiante' || p.rol === 'docente';
 @Component({
-  selector: 'ph-roles',
+  selector: 'app-roles',
   imports: [FormsModule],
   template: ` <section class="ph panel">
     <h2>Rol de la cuenta · {{ cuenta().rol || 'tutor' }}</h2>

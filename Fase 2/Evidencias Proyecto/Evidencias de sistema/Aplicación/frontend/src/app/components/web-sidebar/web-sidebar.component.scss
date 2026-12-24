@@ -124,3 +124,10 @@
   color: #b5d0ce;
   font-size: 11px;
 }
+.compacta {display:none}
+@media (max-width:1023px){
+  .sidebar {display:none}
+  .compacta {display:flex;align-items:center;justify-content:space-between;background:#173b3c;color:white;padding:6px 16px;gap:12px}
+  a {font:700 1.15rem 'DM Sans',sans-serif;color:white;text-decoration:none}
+  select {max-width:66%;min-height:44px;background:#245354;color:white;border:1px solid #74a4a0;padding:8px;border-radius:12px;font:inherit}
+}

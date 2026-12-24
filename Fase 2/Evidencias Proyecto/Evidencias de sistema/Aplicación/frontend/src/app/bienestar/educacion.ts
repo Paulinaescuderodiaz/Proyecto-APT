@@ -1,5 +1,5 @@
 import { autor } from './roles';
-import { Component, signal } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
 import { Panel } from './api';
@@ -41,11 +41,11 @@ export function consulta(q: string, categoria: string, especie: string, pagina: 
   return params.toString();
 }
 @Component({
-  selector: 'ph-educacion',
+  selector: 'app-educacion',
   imports: [IonContent, FormsModule],
   templateUrl: './educacion.html',
 })
-export class EducacionPage extends Panel {
+export class EducacionPage extends Panel implements OnDestroy {
   categorias = {
     vacunas: 'Vacunas',
     nutricion: 'Nutrición',

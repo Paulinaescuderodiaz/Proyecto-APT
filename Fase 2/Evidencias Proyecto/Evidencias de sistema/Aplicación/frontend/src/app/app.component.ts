@@ -19,7 +19,7 @@ export class AppComponent {
   private router = inject(Router);
 
   get mostrarSidebar(): boolean {
-    const ruta = this.router.url.split(/[?#]/)[0];
+    const ruta = (this.router.lastSuccessfulNavigation()?.finalUrl?.toString() || this.router.url).split(/[?#]/)[0];
 
     const rutasPrivadas = [
       '/educacion',

@@ -2,11 +2,14 @@
   <main class="bienvenida">
     <!-- Imagen de presentación cargada desde una URL externa; el degradado superpone la identidad visual. -->
     <div class="portada">
-      <img
+      <img #portada (error)="portada.hidden = true"
         src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=780&h=600&fit=crop&auto=format&q=80"
         alt="Perro y gato juntos"
         fetchpriority="high"
       />
+      @if (portada.hidden) {
+        <div class="alternativa" role="img" aria-label="Perro y gato juntos"><span>🐶</span><span>🐱</span></div>
+      }
       <div class="degradado" aria-hidden="true"></div>
       <div class="marca">Pethub</div>
     </div>

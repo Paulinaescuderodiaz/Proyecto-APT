@@ -54,7 +54,7 @@ export function dias(mes: string) {
   const cantidad = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + 1, 0)).getUTCDate();
   return Array.from({ length: cantidad }, (_, i) => mes + '-' + String(i + 1).padStart(2, '0'));
 }
-@Component({ selector: 'ph-agenda', imports: [IonContent, FormsModule], templateUrl: './agenda.html' })
+@Component({ selector: 'app-agenda', imports: [IonContent, FormsModule], templateUrl: './agenda.html' })
 export class AgendaPage extends Panel {
   local = local;
   mes = local(new Date().toISOString()).slice(0, 7);

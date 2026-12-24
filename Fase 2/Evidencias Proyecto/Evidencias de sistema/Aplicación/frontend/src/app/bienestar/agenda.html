@@ -1,12 +1,14 @@
 <ion-content
   ><main class="ph page">
     <p class="caption">PetHub · Agenda</p>
-    @if(error()){
-    <p role="alert">{{error()}}</p>
-    } @if(message()){
-    <p role="status">{{message()}}</p>
-    } @if(busy()){
-    <p role="status">Procesando…</p>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+    @if (busy()) {
+      <p role="status">Procesando…</p>
     }
 
     <h1>Mi agenda</h1>
@@ -20,107 +22,126 @@
           (change)="mover(0)"
         >
           <option [ngValue]="0">Todas</option>
-          @for(m of mascotas();track m.id){
-          <option [ngValue]="m.id">{{m.nombre}}</option>
+          @for (m of mascotas(); track m.id) {
+            <option [ngValue]="m.id">{{ m.nombre }}</option>
           }
         </select></label
       >
-      <button [disabled]="busy()||!!form||!mascotas().length" (click)="editar()">Nueva cita</button>
-      @if(!busy()&&!mascotas().length){
-      <p>Agrega una mascota para registrar citas.</p>
+      <button [disabled]="busy() || !!form || !mascotas().length" (click)="editar()">Nueva cita</button>
+      @if (!busy() && !mascotas().length) {
+        <p>Agrega una mascota para registrar citas.</p>
       }
     </div>
-    @if(form;as c){
-    <form class="panel fields" ngNativeValidate (ngSubmit)="guardar(c)">
-      <label
-        >Mascota<select name="mascota" [(ngModel)]="c.mascotaId" [disabled]="!!c.id" required>
-          @for(m of mascotas();track m.id){
-          <option [ngValue]="m.id">{{m.nombre}}</option>
-          }
-        </select></label
-      >
-      <label
-        >Título de la cita<input name="titulo" required maxlength="100" [(ngModel)]="c.titulo"
-      /></label>
-      <label
-        >Fecha y hora<input name="fechaHora" type="datetime-local" required [(ngModel)]="c.fechaHora"
-      /></label>
-      <label
-        >Tipo<select name="tipo" [(ngModel)]="c.tipo">
-          @for(t of ['consulta','vacuna','desparasitacion','procedimiento','control','otro'];track t){
-          <option [value]="t">{{t==='desparasitacion'?'desparasitación':t}}</option>
-          }
-        </select></label
-      >
-      <label
-        >Clínica<select name="clinica" [(ngModel)]="c.clinicaId">
-          <option [ngValue]="null">Sin clínica</option>
-          @for(k of clinicas();track k.id){
-          <option [ngValue]="k.id">{{k.nombre}} · {{k.comuna}}</option>
-          }
-        </select></label
-      >
-      <label>Lugar<input name="lugar" maxlength="150" [(ngModel)]="c.lugar" /></label>
-      <label>Veterinario<input name="veterinario" maxlength="100" [(ngModel)]="c.veterinario" /></label>
-      <label
-        >Avisar antes (1 a 168 horas)<input
-          name="aviso"
-          type="number"
-          min="1"
-          max="168"
-          required
-          [(ngModel)]="c.avisoHorasAntes"
-      /></label>
-      @if(c.id){<label
-        >Estado<select name="estado" [(ngModel)]="c.estado">
-          @for(e of ['programada','realizada','cancelada'];track e){
-          <option>{{e}}</option>
-          }
-        </select></label
-      >}
-      <label class="wide"
-        >Notas<textarea name="notas" maxlength="500" [(ngModel)]="c.notas"></textarea>
-      </label>
-      <div class="row wide">
-        <button [disabled]="busy()">Guardar cita</button
-        ><button type="button" class="alt" (click)="form=undefined">Cancelar</button>
-      </div>
-    </form>
+    @if (form; as c) {
+      <form class="panel fields" ngNativeValidate (ngSubmit)="guardar(c)">
+        <label
+          >Mascota<select name="mascota" [(ngModel)]="c.mascotaId" [disabled]="!!c.id" required>
+            @for (m of mascotas(); track m.id) {
+              <option [ngValue]="m.id">{{ m.nombre }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Título de la cita<input name="titulo" required maxlength="100" [(ngModel)]="c.titulo"
+        /></label>
+        <label
+          >Fecha y hora<input name="fechaHora" type="datetime-local" required [(ngModel)]="c.fechaHora"
+        /></label>
+        <label
+          >Tipo<select name="tipo" [(ngModel)]="c.tipo">
+            @for (
+              t of ['consulta', 'vacuna', 'desparasitacion', 'procedimiento', 'control', 'otro'];
+              track t
+            ) {
+              <option [value]="t">{{ t === 'desparasitacion' ? 'desparasitación' : t }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Clínica<select name="clinica" [(ngModel)]="c.clinicaId">
+            <option [ngValue]="null">Sin clínica</option>
+            @for (k of clinicas(); track k.id) {
+              <option [ngValue]="k.id">{{ k.nombre }} · {{ k.comuna }}</option>
+            }
+          </select></label
+        >
+        <label>Lugar<input name="lugar" maxlength="150" [(ngModel)]="c.lugar" /></label>
+        <label
+          >Veterinario<input name="veterinario" maxlength="100" [(ngModel)]="c.veterinario"
+        /></label>
+        <label
+          >Avisar antes (1 a 168 horas)<input
+            name="aviso"
+            type="number"
+            min="1"
+            max="168"
+            required
+            [(ngModel)]="c.avisoHorasAntes"
+        /></label>
+        @if (c.id) {
+          <label
+            >Estado<select name="estado" [(ngModel)]="c.estado">
+              @for (e of ['programada', 'realizada', 'cancelada']; track e) {
+                <option>{{ e }}</option>
+              }
+            </select></label
+          >
+        }
+        <label class="wide"
+          >Notas<textarea name="notas" maxlength="500" [(ngModel)]="c.notas"></textarea>
+        </label>
+        <div class="row wide">
+          <button [disabled]="busy()">Guardar cita</button
+          ><button type="button" class="alt" (click)="form = undefined">Cancelar</button>
+        </div>
+      </form>
     }
     <section class="panel">
       <div class="row">
         <button class="alt" aria-label="Mes anterior" [disabled]="busy()" (click)="mover(-1)">‹</button
-        ><strong>{{nombreMes}}</strong
+        ><strong>{{ nombreMes }}</strong
         ><button class="alt" aria-label="Mes siguiente" [disabled]="busy()" (click)="mover(1)">›</button
-        ><span class="tag">{{data().total}} citas</span>
+        ><span class="tag">{{ data().total }} citas</span>
       </div>
       <div class="month">
-        @for(d of ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];track d){<b>{{d}}</b>} @for(d of dias(mes);track
-        d){
-        <button
-          [style.gridColumnStart]="$first?inicio:null"
-          [attr.aria-label]="d+' · '+cantidad(d)+' citas'"
-          [attr.aria-pressed]="dia===d"
-          (click)="dia=dia===d?'':d"
-        >
-          {{d.slice(-2)}}@if(cantidad(d)){<span>● {{cantidad(d)}}</span>}
-        </button>
+        @for (d of ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do']; track d) {
+          <b>{{ d }}</b>
+        }
+        @for (d of dias(mes); track d) {
+          <button
+            [style.gridColumnStart]="$first ? inicio : null"
+            [attr.aria-label]="d + ' · ' + cantidad(d) + ' citas'"
+            [attr.aria-pressed]="dia === d"
+            (click)="dia = dia === d ? '' : d"
+          >
+            {{ d.slice(-2) }}
+            @if (cantidad(d)) {
+              <span>● {{ cantidad(d) }}</span>
+            }
+          </button>
         }
       </div>
-      @if(dia){<button class="alt" (click)="dia=''">Mostrar todo el mes</button>}
+      @if (dia) {
+        <button class="alt" (click)="dia = ''">Mostrar todo el mes</button>
+      }
     </section>
-    <h2>{{dia||'Citas del mes'}}</h2>
-    @if(!busy()&&!(dia?cantidad(dia):data().total)){
-    <p>Sin citas para este período.</p>
-    } @for(d of data().dias;track d.fecha){@if(!dia||dia===d.fecha){ @for(c of d.citas;track c.id){
-    <article class="panel">
-      <span class="tag">{{d.fecha}} · {{local(c.fechaHora).slice(-5)}} · {{c.estado}}</span>
-      <h3>{{c.mascota?.nombre}} · {{c.titulo}}</h3>
-      <p>{{c.tipo}} · Aviso {{c.avisoHorasAntes}} h antes</p>
-      <p>{{c.clinica?.nombre}} {{c.lugar}} {{c.veterinario}}</p>
-      <p>{{c.notas}}</p>
-      <button class="alt" [disabled]="!!form" (click)="editar(c)">Editar cita</button>
-    </article>
-    } }}
+    <h2>{{ dia || 'Citas del mes' }}</h2>
+    @if (!busy() && !(dia ? cantidad(dia) : data().total)) {
+      <p>Sin citas para este período.</p>
+    }
+    @for (d of data().dias; track d.fecha) {
+      @if (!dia || dia === d.fecha) {
+        @for (c of d.citas; track c.id) {
+          <article class="panel">
+            <span class="tag">{{ d.fecha }} · {{ local(c.fechaHora).slice(-5) }} · {{ c.estado }}</span>
+            <h3>{{ c.mascota?.nombre }} · {{ c.titulo }}</h3>
+            <p>{{ c.tipo }} · Aviso {{ c.avisoHorasAntes }} h antes</p>
+            <p>{{ c.clinica?.nombre }} {{ c.lugar }} {{ c.veterinario }}</p>
+            <p>{{ c.notas }}</p>
+            <button class="alt" [disabled]="!!form" (click)="editar(c)">Editar cita</button>
+          </article>
+        }
+      }
+    }
   </main></ion-content
 >

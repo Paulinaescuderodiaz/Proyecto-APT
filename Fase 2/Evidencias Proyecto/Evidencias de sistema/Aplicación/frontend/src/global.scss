@@ -1,4 +1,4 @@
-@use './bienestar';
+@use 'sass:meta';
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap');
 
 /*
@@ -74,3 +74,6 @@ ion-title {
 input, textarea, select, button {
   font-family: 'Nunito', sans-serif;
 }
+@include meta.load-css('acceso');
+@include meta.load-css('bienestar');
+@include meta.load-css('plataforma');

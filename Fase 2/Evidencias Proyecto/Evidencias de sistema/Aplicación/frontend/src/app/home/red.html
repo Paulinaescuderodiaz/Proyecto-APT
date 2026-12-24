@@ -1,0 +1,37 @@
+<section class="seccion" aria-labelledby="titulo-solicitudes">
+  <div class="titulo-seccion">
+    <h2 id="titulo-solicitudes">Red de donantes</h2>
+    <a routerLink="/solicitudes-sangre">Mis solicitudes</a>
+  </div>
+
+  <div class="solicitudes-vacias">
+    <span class="icono-solicitudes">
+      <ion-icon name="heart-outline" aria-hidden="true"></ion-icon>
+    </span>
+    <h3>Encuentra un posible donante</h3>
+    <p>
+      Busca por especie y grupo sanguíneo. Puedes indicar una comuna para ver primero los donantes de esa
+      zona.
+    </p>
+    <a class="buscar-donantes" routerLink="/buscar-donantes"> Buscar donantes </a>
+  </div>
+</section>
+<section class="acciones-principales" aria-label="Donaciones">
+  <a class="accion solicitar" routerLink="/solicitudes-sangre">
+    <span class="icono-accion">
+      <ion-icon name="water-outline" aria-hidden="true"></ion-icon>
+    </span>
+    <span class="accion-etiqueta">Solicitar</span>
+    <strong>Necesito un donante</strong>
+    <span class="ayuda-accion">Publicar y gestionar solicitudes</span>
+  </a>
+
+  <a class="accion donar" routerLink="/mascotas">
+    <span class="icono-accion">
+      <ion-icon name="heart-outline" aria-hidden="true"></ion-icon>
+    </span>
+    <span class="accion-etiqueta">Inscribir</span>
+    <strong>Mi mascota donante</strong>
+    <span class="ayuda-accion">Selecciona una mascota y abre su ficha</span>
+  </a>
+</section>

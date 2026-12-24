@@ -1,4 +1,3 @@
-
 import { Component } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { IonIcon } from '@ionic/angular';
@@ -14,7 +13,7 @@ import {
   chatbubbleOutline,
   notificationsOutline,
   personOutline,
-  logOutOutline
+  logOutOutline,
 } from 'ionicons/icons';
 
 import { AuthService } from '../../services/auth.service';
@@ -24,10 +23,9 @@ import { AuthService } from '../../services/auth.service';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, IonIcon],
   templateUrl: './web-sidebar.component.html',
-  styleUrls: ['./web-sidebar.component.scss']
+  styleUrls: ['./web-sidebar.component.scss'],
 })
 export class WebSidebarComponent {
-
   readonly menu = [
     { nombre: 'Inicio', ruta: '/home', icono: 'home-outline' },
     { nombre: 'Mis mascotas', ruta: '/mascotas', icono: 'paw-outline' },
@@ -38,32 +36,37 @@ export class WebSidebarComponent {
     { nombre: 'Buscar donantes', ruta: '/buscar-donantes', icono: 'people-outline' },
     { nombre: 'Conversaciones', ruta: '/conversaciones', icono: 'chatbubble-outline' },
     { nombre: 'Notificaciones', ruta: '/notificaciones', icono: 'notifications-outline' },
-    { nombre: 'Mi perfil', ruta: '/perfil', icono: 'person-outline' }
+    { nombre: 'Mi perfil', ruta: '/perfil', icono: 'person-outline' },
   ];
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    readonly router: Router,
   ) {
     addIcons({
       homeOutline,
-  bookOutline,
-  calendarOutline,
-  businessOutline,
+      bookOutline,
+      calendarOutline,
+      businessOutline,
       pawOutline,
       waterOutline,
       peopleOutline,
       chatbubbleOutline,
       notificationsOutline,
       personOutline,
-      logOutOutline
+      logOutOutline,
     });
+  }
+
+  get actual() {
+    const url = this.router.lastSuccessfulNavigation()?.finalUrl?.toString() || this.router.url;
+    return '/' + url.split(/[?#]/)[0].split('/')[1];
   }
 
   cerrarSesion(): void {
     this.authService.logout();
     void this.router.navigate(['/login'], {
-      replaceUrl: true
+      replaceUrl: true,
     });
   }
 }

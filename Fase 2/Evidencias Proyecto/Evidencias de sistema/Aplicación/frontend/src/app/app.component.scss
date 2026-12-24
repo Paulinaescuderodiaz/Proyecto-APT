@@ -26,13 +26,8 @@ ion-router-outlet {
   inset: 0;
 }
 
-app-web-sidebar {
-  display: none;
-}
-
-/* Navegación lateral para escritorio */
-@media (min-width: 1024px) {
-  .con-sidebar app-web-sidebar {
-    display: block;
-  }
+@media (max-width:1023px) {
+ .app-layout {flex-direction:column}
+ app-web-sidebar {width:100%;height:auto}
+ .contenido-principal {min-height:0}
 }
