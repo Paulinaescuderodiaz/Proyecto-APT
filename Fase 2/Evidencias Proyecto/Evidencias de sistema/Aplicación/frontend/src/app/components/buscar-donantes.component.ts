@@ -1,9 +1,5 @@
 import { ConversacionService } from '../services/conversacion.service';
-import {
-  Component,
-  OnDestroy,
-  ChangeDetectorRef,
-} from '@angular/core';
+import { Component, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
@@ -225,6 +221,11 @@ import {
   `],
 })
 export class BuscarDonantesComponent implements OnDestroy {
+  private servicio = inject(DonanteService);
+  private conversaciones = inject(ConversacionService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   especie = '';
   grupoSanguineo = '';
   comuna = '';
@@ -248,13 +249,6 @@ export class BuscarDonantesComponent implements OnDestroy {
   private destruido = false;
   private contacto?: Subscription;
   private consulta?: Subscription;
-
-  constructor(
-    private servicio: DonanteService,
-    private conversaciones: ConversacionService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) {}
 
   buscar(formulario: NgForm): void {
     if (this.buscando) return;

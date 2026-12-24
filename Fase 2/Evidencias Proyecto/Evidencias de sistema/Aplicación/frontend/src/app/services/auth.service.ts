@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable, tap } from "rxjs";
 
@@ -17,6 +17,7 @@ interface LoginData {
 }
 
 export interface PerfilUsuario {
+  rol?: "docente" | "estudiante" | "tutor";
   id: number; nombre: string; email: string; telefono?: string | null; comuna?: string | null;
 }
 
@@ -28,10 +29,10 @@ interface LoginResponse {
 
 @Injectable({ providedIn: "root" })
 export class AuthService {
+  private http = inject(HttpClient);
+
   // Dirección local del backend; actualmente se define aquí, no en los archivos environment.
   private apiUrl = "http://localhost:3000/api/auth";
-
-  constructor(private http: HttpClient) {}
 
   // Crea una cuenta; el componente que se suscribe decide qué mensaje o navegación mostrar.
   registro(data: RegistroData): Observable<any> {
@@ -70,6 +71,7 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem("pethub_token");
     localStorage.removeItem("pethub_usuario");
+    window.dispatchEvent(new Event('pethub-logout'));
   }
 
   // Devuelve null si este navegador aún no tiene un token guardado.

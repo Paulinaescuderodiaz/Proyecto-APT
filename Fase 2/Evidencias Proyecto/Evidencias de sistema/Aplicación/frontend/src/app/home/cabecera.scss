@@ -1,0 +1,49 @@
+a{text-decoration:none}
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  border-bottom: 1px solid #e9e4df;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 750;
+  color: var(--texto);
+}
+
+.marca > span:last-child {
+  color: var(--verde);
+}
+
+.marca-icono {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 9px;
+  border-radius: 12px;
+  background: var(--verde);
+  color: white;
+  font-size: 20px;
+}
+
+.acciones-cabecera {
+  display: flex;
+  gap: 2px;
+}
+
+.acciones-cabecera a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--secundario);
+  font-size: 21px;
+}

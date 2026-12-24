@@ -16,7 +16,9 @@ async function listarMisNotificaciones(req, res) {
     // S5: filtrar por tipo de aviso (las pestañas "Todas / Vacunas / Citas" de la maqueta).
     // Si viene vacío, se ignora; si no coincide con ninguno, la lista sale vacía.
     if (typeof req.query.tipo === "string" && req.query.tipo.trim()) {
-      filtro.tipo = req.query.tipo.trim().toLowerCase();
+      const tipo = req.query.tipo.trim().toLowerCase();
+      // La opción Citas incluye los avisos históricos y los generados por la agenda.
+      filtro.tipo = tipo === "cita" ? { in: ["cita", "recordatorio_cita"] } : tipo;
     }
 
     const notificaciones = await prisma.notificacion.findMany({

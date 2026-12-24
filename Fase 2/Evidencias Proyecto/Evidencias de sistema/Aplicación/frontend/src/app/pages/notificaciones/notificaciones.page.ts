@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
@@ -13,6 +13,9 @@ import { Notificacion, NotificacionService } from '../../services/notificacion.s
   styleUrls: ['./notificaciones.page.scss'],
 })
 export class NotificacionesPage implements OnDestroy {
+  private servicio = inject(NotificacionService);
+  private cdr = inject(ChangeDetectorRef);
+
   notificaciones: Notificacion[] = [];
   cargando = true;
   soloNoLeidas = false;
@@ -24,11 +27,6 @@ export class NotificacionesPage implements OnDestroy {
 
   private consulta?: Subscription;
   private actualizaciones = new Subscription();
-
-  constructor(
-    private servicio: NotificacionService,
-    private cdr: ChangeDetectorRef,
-  ) {}
 
   // Ionic conserva las páginas: actualiza los datos al entrar, incluso tras cambiar de cuenta.
   ionViewWillEnter(): void {

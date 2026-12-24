@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef } from "@angular/core";
+import { Component, ChangeDetectorRef, inject } from "@angular/core";
 import { FormsModule, NgForm } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { IonContent } from "@ionic/angular";
@@ -12,6 +12,10 @@ import { AuthService } from "../../services/auth.service";
   imports: [IonContent, FormsModule, RouterLink],
 })
 export class RegistroPage {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   // Los datos se conservan al cambiar entre los dos pasos.
   paso = 1;
   nombre = "";
@@ -34,12 +38,6 @@ export class RegistroPage {
     "Concón",
     "Casablanca",
   ];
-
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) { }
 
   // Valida nombre y correo antes de avanzar; todavía no crea la cuenta.
   continuar(formulario: NgForm): void {

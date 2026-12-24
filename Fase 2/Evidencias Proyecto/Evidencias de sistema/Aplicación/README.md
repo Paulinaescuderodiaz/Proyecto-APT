@@ -9,7 +9,7 @@ Aplicación para organizar el cuidado de mascotas y desarrollar una comunidad de
 
 ## Estado actual
 
-Revisión documental: **16 de noviembre de 2026**. Las funciones descritas están integradas en `main`; los pendientes se distinguen a continuación.
+La revisión histórica del 16 de noviembre de 2026 se complementa con el [informe de la rama Sprint 6](../../../../docs/sprint-6/README.md).
 
 ### Disponible en la aplicación
 
@@ -35,9 +35,9 @@ Revisión documental: **16 de noviembre de 2026**. Las funciones descritas está
 
 - Confirmar visualmente en el equipo local las etiquetas del estado del refuerzo incorporadas en el PR 14; sus escenarios ya tienen pruebas automatizadas.
 - Consolidar la evaluación de usabilidad y las capturas finales. Las pruebas automatizadas no sustituyen esa evaluación.
-- El backend de la sección educativa (artículos de estudiantes y docentes con flujo borrador, revisión y publicado), los roles y el catálogo de clínicas está implementado y probado, pero aún no tiene pantalla. Foro y comentarios están fuera del alcance acordado.
-- Desarrollar las pantallas del frontend de la ficha con pestañas, el microchip, la desparasitación y los procedimientos. El backend de estos módulos (Sprint 6) ya está implementado y probado, pero aún no tienen pantalla.
-- El backend de la agenda de horas del tutor (citas, calendario y aviso previo mediante notificación interna) está implementado y probado, pero aún no tiene pantalla. La cita puede vincularse de forma opcional a una clínica del catálogo, pero no es una reserva real: el sistema no se comunica con la clínica. Perfil veterinario, reserva real con clínicas, correo de confirmación y push real son ampliaciones futuras.
+- La ficha incluye microchip, resumen por pestañas, plan de desparasitación, procedimientos y cirugías. Las recomendaciones deben confirmarse con un profesional.
+- La agenda personal permite elegir una clínica del catálogo. La reserva directa con las clínicas queda fuera del alcance.
+- La biblioteca incorpora Mis artículos, editor y revisión docente. Quedan pendientes los contenidos académicos definitivos. Foro y comentarios siguen fuera del alcance.
 - La búsqueda utiliza datos registrados y no certifica compatibilidad ni aptitud para donar: esa evaluación corresponde al equipo veterinario.
 
 ## Tecnologías

@@ -24,7 +24,33 @@ const SELECT_LISTADO = {
 };
 
 // ---------------- Imagen de portada ----------------
-const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
+const EXTENSION = new Map([["image/jpeg", ".jpg"], ["image/png", ".png"], ["image/webp", ".webp"]]);
+
+// El nombre original nunca determina el tipo servido al navegador.
+async function formatoPortada(ruta) {
+  const archivo = await fs.promises.open(ruta, "r");
+  try {
+    const bytes = Buffer.alloc(12);
+    const { bytesRead } = await archivo.read(bytes, 0, bytes.length, 0);
+    if (bytesRead < bytes.length) return null;
+    if (bytes.toString("hex", 0, 8) === "89504e470d0a1a0a") return "image/png";
+    if (bytes.toString("hex", 0, 3) === "ffd8ff") return "image/jpeg";
+    if (bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP") return "image/webp";
+    return null;
+  } finally {
+    await archivo.close();
+  }
+}
+
+// La versión leída y el estado deben seguir vigentes al escribir.
+function version(articulo) {
+  const { id, estado, updatedAt, autorId } = articulo;
+  return { id, estado, updatedAt, autorId };
+}
+
+function conflicto(res) {
+  return res.status(409).json({ error: "El artículo cambió. Recarga la lista antes de continuar." });
+}
 const TAMANO_MAXIMO = 2 * 1024 * 1024; // 2 MB
 const upload = multer({
   storage: multer.diskStorage({
@@ -32,10 +58,10 @@ const upload = multer({
       fs.mkdirSync("uploads", { recursive: true });
       cb(null, "uploads/");
     },
-    filename: (req, file, cb) => cb(null, `portada-${randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
+    filename: (req, file, cb) => cb(null, `portada-${randomUUID()}${EXTENSION.get(file.mimetype)}`),
   }),
   limits: { fileSize: TAMANO_MAXIMO },
-  fileFilter: (req, file, cb) => (TIPOS_IMAGEN.includes(file.mimetype) ? cb(null, true) : cb(new Error("FORMATO_NO_SOPORTADO"))),
+  fileFilter: (req, file, cb) => (EXTENSION.has(file.mimetype) ? cb(null, true) : cb(new Error("FORMATO_NO_SOPORTADO"))),
 }).single("portada");
 
 // Borra un archivo de portada del disco, sin fallar si ya no existe
@@ -164,6 +190,9 @@ async function obtenerPortada(req, res) {
 
     const ruta = path.resolve("uploads", articulo.portada);
     if (!fs.existsSync(ruta)) return res.status(404).json({ error: "Portada no encontrada" });
+    const formato = await formatoPortada(ruta);
+    if (!formato) return res.status(404).json({ error: "Portada no disponible" });
+    res.type(formato).set("Content-Security-Policy", "default-src 'none'; sandbox");
     res.sendFile(ruta);
   } catch (error) {
     console.error(error);
@@ -235,7 +264,7 @@ async function actualizarArticulo(req, res) {
     if (errorCampos) return res.status(400).json({ error: errorCampos });
 
     const actualizado = await prisma.articulo.update({
-      where: { id },
+      where: version(articulo),
       data: {
         titulo: titulo?.trim() ?? articulo.titulo,
         resumen: resumen?.trim() ?? articulo.resumen,
@@ -246,6 +275,7 @@ async function actualizarArticulo(req, res) {
     });
     res.json(actualizado);
   } catch (error) {
+    if (error.code === "P2025") return conflicto(res);
     console.error(error);
     res.status(500).json({ error: "Error al actualizar el artículo" });
   }
@@ -270,11 +300,15 @@ function subirPortada(req, res) {
       const { articulo, codigo, error } = await articuloEditable(id, req.usuario.id);
       if (error) return res.status(codigo).json({ error });
 
-      const actualizado = await prisma.articulo.update({ where: { id }, data: { portada: req.file.filename } });
+      if (await formatoPortada(req.file.path) !== req.file.mimetype) {
+        return res.status(400).json({ error: "El contenido no coincide con el tipo de imagen" });
+      }
+      const actualizado = await prisma.articulo.update({ where: version(articulo), data: { portada: req.file.filename } });
       guardado = true;
       borrarArchivo(articulo.portada); // la portada anterior ya no se usa
       res.json(actualizado);
     } catch (error) {
+      if (error.code === "P2025") return conflicto(res);
       console.error(error);
       res.status(500).json({ error: "Error al guardar la portada" });
     } finally {
@@ -293,11 +327,12 @@ async function enviarARevision(req, res) {
     if (error) return res.status(codigo).json({ error });
 
     const actualizado = await prisma.articulo.update({
-      where: { id },
+      where: version(articulo),
       data: { estado: "en_revision", motivoRechazo: null },
     });
     res.json(actualizado);
   } catch (error) {
+    if (error.code === "P2025") return conflicto(res);
     console.error(error);
     res.status(500).json({ error: "Error al enviar el artículo a revisión" });
   }
@@ -340,7 +375,7 @@ async function aprobarArticulo(req, res) {
 
     const [publicado] = await prisma.$transaction([
       prisma.articulo.update({
-        where: { id },
+        where: version(articulo),
         data: { estado: "publicado", revisorId: req.usuario.id, publicadoAt: new Date(), motivoRechazo: null },
       }),
       prisma.notificacion.create({
@@ -349,6 +384,7 @@ async function aprobarArticulo(req, res) {
     ]);
     res.json(publicado);
   } catch (error) {
+    if (error.code === "P2025") return conflicto(res);
     console.error(error);
     res.status(500).json({ error: "Error al aprobar el artículo" });
   }
@@ -369,7 +405,7 @@ async function rechazarArticulo(req, res) {
 
     const [rechazado] = await prisma.$transaction([
       prisma.articulo.update({
-        where: { id },
+        where: version(articulo),
         data: { estado: "rechazado", revisorId: req.usuario.id, motivoRechazo: motivo.trim() },
       }),
       prisma.notificacion.create({
@@ -378,6 +414,7 @@ async function rechazarArticulo(req, res) {
     ]);
     res.json(rechazado);
   } catch (error) {
+    if (error.code === "P2025") return conflicto(res);
     console.error(error);
     res.status(500).json({ error: "Error al rechazar el artículo" });
   }

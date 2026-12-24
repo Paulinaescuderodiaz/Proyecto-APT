@@ -1,13 +1,11 @@
-import {
-  Component,
-  ChangeDetectorRef,
-  OnDestroy,
-} from '@angular/core';
+import {RedComponent} from './red';
+import {CabeceraComponent} from './cabecera';
+import { Component, ChangeDetectorRef, OnDestroy, inject } from '@angular/core';
 import { ListaMascotasInicioComponent } from './lista-mascotas-inicio.component';
 import { MenuInicioComponent } from './menu-inicio.component';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonFooter, IonIcon } from '@ionic/angular';
+import { IonContent, IonFooter } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   pawOutline,
@@ -32,9 +30,13 @@ import {
   standalone: true,
   templateUrl: './home.page.html',
   styleUrls: ['./home.page.scss'],
-  imports: [IonContent, IonFooter, IonIcon, RouterLink, DatePipe, ListaMascotasInicioComponent, MenuInicioComponent],
+  imports: [RedComponent, CabeceraComponent, IonContent, IonFooter, RouterLink, DatePipe, ListaMascotasInicioComponent, MenuInicioComponent],
 })
 export class HomePage implements OnDestroy {
+  private mascotaService = inject(MascotaService);
+  private cdr = inject(ChangeDetectorRef);
+  private recordatorioService = inject(RecordatorioService);
+
   nombreUsuario = '';
   mascotas: MascotaBackend[] = [];
   cargando = false;
@@ -51,11 +53,7 @@ export class HomePage implements OnDestroy {
   private tokenSesion: string | null = null;
   private pantallaActiva = false;
 
-  constructor(
-    private mascotaService: MascotaService,
-    private cdr: ChangeDetectorRef,
-    private recordatorioService: RecordatorioService
-  ) {
+  constructor() {
     addIcons({
       pawOutline,
       waterOutline,

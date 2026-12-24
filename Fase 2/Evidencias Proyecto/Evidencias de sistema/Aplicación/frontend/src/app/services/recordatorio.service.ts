@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -19,12 +19,10 @@ export interface RecordatorioPendiente {
 
 @Injectable({ providedIn: 'root' })
 export class RecordatorioService {
-  private apiUrl = 'http://localhost:3000/api/recordatorios';
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
-  constructor(
-    private http: HttpClient,
-    private authService: AuthService
-  ) {}
+  private apiUrl = 'http://localhost:3000/api/recordatorios';
 
   listarPendientes(): Observable<RecordatorioPendiente[]> {
     const token = this.authService.obtenerToken();

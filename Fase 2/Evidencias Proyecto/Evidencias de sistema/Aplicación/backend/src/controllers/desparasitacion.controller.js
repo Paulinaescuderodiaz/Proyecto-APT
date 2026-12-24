@@ -1,3 +1,4 @@
+const { aFecha } = require("../lib/fecha");
 const prisma = require("../lib/prisma");
 
 // Tipos de desparasitación permitidos:
@@ -24,12 +25,6 @@ function errorTexto(valor, max, nombre) {
   return null;
 }
 
-// Convierte un texto de fecha en Date; devuelve null si no es una fecha válida
-function aFecha(valor) {
-  if (typeof valor !== "string" && !(valor instanceof Date)) return null;
-  const fecha = new Date(valor);
-  return Number.isNaN(fecha.getTime()) ? null : fecha;
-}
 
 // Valida el peso (opcional): número mayor que 0 y de hasta 200 kg
 function errorPeso(pesoKg) {
@@ -151,7 +146,7 @@ async function crearDesparasitacion(req, res) {
     const usuarioId = req.usuario.id;
     const { mascotaId, tipo, producto, dosis, pesoKg, fechaAplicacion, fechaProximaDosis, aplicada, notas } = req.body;
 
-    if (!mascotaId || !tipo || !producto || !fechaAplicacion) {
+    if (!mascotaId || !tipo || typeof producto !== "string" || !producto.trim() || !fechaAplicacion) {
       return res.status(400).json({
         error: "Faltan datos: mascota, tipo, producto y fecha de aplicacion son obligatorios",
       });

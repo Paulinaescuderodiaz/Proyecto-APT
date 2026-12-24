@@ -89,4 +89,16 @@ describe("Mascota: fecha de nacimiento y sexo al editar - Sprint 5", () => {
     expect(res.body.fechaNacimiento).toBeNull();
     expect(res.body.sexo).toBeNull();
   });
+
+  test.each([
+    { fechaNacimiento: "2025-02-29" }, { sexo: "desconocido" },
+    { nombre: "   " }, { microchip: "001234567890123", fechaMicrochip: "2024-04-31" },
+  ])("alta y edición rechazan datos inválidos %j", async (datos) => {
+    const auth = { Authorization: 'Bearer ' + tokenA };
+    const alta = await request(app).post('/api/mascotas').set(auth).send({nombre:'Sol', especie:'Gato', ...datos});
+    expect(alta.status).toBe(400);
+    const edicion = await request(app).put('/api/mascotas/' + mascotaId).set(auth).send(datos);
+    expect(edicion.status).toBe(400);
+  });
+
 });

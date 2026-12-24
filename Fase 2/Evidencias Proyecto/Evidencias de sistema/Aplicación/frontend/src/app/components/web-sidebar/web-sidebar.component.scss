@@ -1,0 +1,133 @@
+
+:host {
+  display: block;
+  width: 260px;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 28px 16px 20px;
+  background: #173b3c;
+  color: #ffffff;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  margin-bottom: 42px;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.marca-icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #2d6a6a;
+  font-size: 25px;
+  flex-shrink: 0;
+}
+
+.marca-nombre {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.marca-subtitulo {
+  display: block;
+  font-size: 11px;
+  color: #b5d0ce;
+}
+
+.menu-titulo {
+  margin: 0 12px 14px;
+  color: #b5d0ce;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.navegacion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-item,
+.cerrar-sesion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 12px;
+  border-radius: 9px;
+  color: #dce9e8;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s;
+  box-sizing: border-box;
+}
+
+.menu-item ion-icon,
+.cerrar-sesion ion-icon {
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+.menu-item:hover,
+.cerrar-sesion:hover {
+  background: #245354;
+  color: #ffffff;
+}
+
+.menu-item.activo {
+  background: #32716b;
+  color: #ffffff;
+}
+
+.menu-item:focus-visible,
+.cerrar-sesion:focus-visible,
+.marca:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.cerrar-sesion {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.version {
+  padding: 16px 12px 0;
+  border-top: 1px solid #426364;
+  color: #b5d0ce;
+  font-size: 11px;
+}
+.compacta {display:none}
+@media (max-width:1023px){
+  .sidebar {display:none}
+  .compacta {display:flex;align-items:center;justify-content:space-between;background:#173b3c;color:white;padding:6px 16px;gap:12px}
+  a {font:700 1.15rem 'DM Sans',sans-serif;color:white;text-decoration:none}
+  select {max-width:66%;min-height:44px;background:#245354;color:white;border:1px solid #74a4a0;padding:8px;border-radius:12px;font:inherit}
+}

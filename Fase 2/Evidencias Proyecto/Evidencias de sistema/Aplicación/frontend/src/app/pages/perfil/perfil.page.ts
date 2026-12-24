@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { RolesComponent } from "../../bienestar/roles";
+import { Component, OnDestroy, signal, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule, NgForm } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
@@ -6,8 +7,12 @@ import { Subscription } from 'rxjs';
 import { AuthService, PerfilUsuario } from '../../services/auth.service';
 
 @Component({ selector: 'app-perfil', standalone: true, templateUrl: './perfil.page.html',
-  styleUrls: ['./perfil.page.scss'], imports: [IonContent, RouterLink, FormsModule] })
-export class PerfilPage implements OnInit, OnDestroy {
+  styleUrls: ['./perfil.page.scss'], imports: [RolesComponent, IonContent, RouterLink, FormsModule] })
+export class PerfilPage implements OnDestroy {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
+  cuenta = signal<PerfilUsuario | null>(null);
   nombre = signal(''); correo = signal(''); telefono = signal(''); comuna = signal('');
   cargando = signal(false); guardando = signal(false); editando = signal(false);
   error = signal(''); exito = signal('');
@@ -15,11 +20,10 @@ export class PerfilPage implements OnInit, OnDestroy {
   comunas = ['Valparaíso', 'Viña del Mar', 'Quilpué', 'Villa Alemana', 'Concón', 'Casablanca'];
   private consulta?: Subscription;
   private envio?: Subscription;
-  constructor(private authService: AuthService, private router: Router) {}
-  ngOnInit(): void { this.ionViewWillEnter(); }
   ionViewWillEnter(): void {
     this.cancelarConsultas(); this.editando.set(false); this.error.set(''); this.exito.set('');
     if (!this.authService.estaAutenticado()) { this.cerrarSesion(); return; }
+    this.cuenta.set(null);
     this.nombre.set(''); this.correo.set(''); this.telefono.set(''); this.comuna.set('');
     this.cargando.set(true);
     this.consulta = this.authService.verPerfil().subscribe({
@@ -32,6 +36,7 @@ export class PerfilPage implements OnInit, OnDestroy {
     });
   }
   private mostrar(perfil: PerfilUsuario): void {
+    this.cuenta.set(perfil);
     this.nombre.set(perfil.nombre); this.correo.set(perfil.email);
     this.telefono.set(perfil.telefono || ''); this.comuna.set(perfil.comuna || '');
   }
@@ -58,6 +63,7 @@ export class PerfilPage implements OnInit, OnDestroy {
   }
   cerrarSesion(): void {
     this.cancelarConsultas(); this.authService.logout();
+    this.cuenta.set(null);
     this.nombre.set(''); this.correo.set(''); this.telefono.set(''); this.comuna.set('');
     this.router.navigateByUrl('/login', { replaceUrl: true });
   }

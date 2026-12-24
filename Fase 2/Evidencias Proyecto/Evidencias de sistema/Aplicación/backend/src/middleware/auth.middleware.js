@@ -28,7 +28,9 @@ function verificarToken(req, res, next) {
 
   // El encabezado tiene la forma "Bearer <token>". Se separa por el espacio y
   // se toma la segunda parte (índice 1), que es el token propiamente tal.
-  const token = authHeader.split(" ")[1];
+  const credencial = /^Bearer +([^\s]+)$/i.exec(authHeader);
+  if (!credencial) return res.status(401).json({ error: "Se requiere autenticación Bearer" });
+  const token = credencial[1];
 
   try {
     // Verifica dos cosas a la vez: que la firma sea válida (que el token lo creó este

@@ -1,5 +1,5 @@
 import { Donante } from './donante.service';
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable } from "rxjs";
 
@@ -10,6 +10,8 @@ export interface MascotaBackend {
   especie: string;
   raza: string | null;
   fechaNacimiento?: string | null;
+  microchip?: string | null;
+  fechaMicrochip?: string | null;
   sexo?: string | null;
   foto: string | null;
   usuarioId: number;
@@ -24,16 +26,18 @@ interface MascotaData {
   especie: string;
   raza?: string;
   fechaNacimiento?: string | null;
+  microchip?: string | null;
+  fechaMicrochip?: string | null;
   sexo?: string | null;
   foto?: string;
 }
 
 @Injectable({ providedIn: "root" })
 export class MascotaService {
+  private http = inject(HttpClient);
+
   // Endpoint local compartido por las operaciones de listado, creación y actualización.
   private apiUrl = "http://localhost:3000/api/mascotas";
-
-  constructor(private http: HttpClient) {}
 
   // Lee el token en cada solicitud. El backend comprueba la sesión y el acceso a las mascotas.
   private headers(): HttpHeaders {

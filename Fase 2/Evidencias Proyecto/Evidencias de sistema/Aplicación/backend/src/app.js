@@ -28,6 +28,12 @@ const conversacionRoutes = require("./routes/conversacion.routes"); // chat dire
 // --- Middlewares globales ---
 // Estos se ejecutan en TODAS las peticiones, sin importar la ruta.
 
+app.disable("x-powered-by");
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  res.set("X-Content-Type-Options", "nosniff");
+  next();
+});
 app.use(cors());
 // Sin esto, el navegador bloquearía las peticiones del frontend (Angular/Ionic,
 // que corre en otro puerto, ej. localhost:4200) hacia este backend (localhost:3000),

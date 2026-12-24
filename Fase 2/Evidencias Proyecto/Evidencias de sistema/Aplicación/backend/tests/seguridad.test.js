@@ -154,4 +154,15 @@ describe("Seguridad adicional - sesiones, entradas maliciosas y filtración de d
       expect(texto).not.toContain("$2"); // así empiezan los hashes de bcrypt
     }
   });
+
+  test("las respuestas de cuenta no quedan en cachés compartidas", async () => {
+    const r = await conToken('Bearer ' + token);
+    expect(r.headers['cache-control']).toContain('no-store');
+  });
+
+  test("solo se acepta el esquema Bearer completo", async () => {
+    expect((await conToken('Basic ' + token)).status).toBe(401);
+    expect((await conToken('Bearer ' + token + ' extra')).status).toBe(401);
+  });
+
 });

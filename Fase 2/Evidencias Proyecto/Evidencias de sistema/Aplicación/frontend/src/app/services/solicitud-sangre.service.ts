@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 export interface SolicitudSangre {
@@ -21,9 +21,9 @@ export interface CrearSolicitudSangre {
   providedIn: 'root',
 })
 export class SolicitudSangreService {
-  private readonly url = 'http://localhost:3000/api/solicitudes';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly url = 'http://localhost:3000/api/solicitudes';
 
   // Recupera el token actual para cada petición.
   private obtenerHeaders(): HttpHeaders {

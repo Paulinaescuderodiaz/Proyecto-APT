@@ -1,0 +1,226 @@
+// Marco compartido de escritorio y áreas táctiles de las rutas Ionic.
+ion-content main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  :is(input, textarea, select, fieldset) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  :is(button, a, input, textarea, select):focus-visible {
+    outline: 3px solid #c75e2d;
+    outline-offset: 3px;
+  }
+}
+app-mascotas {
+  .detalle-cabecera .avatar {
+    display: grid;
+    place-items: center;
+    background: #fdf0ec;
+  }
+  .formulario {
+    margin-bottom: 16px;
+  }
+  .formulario form {
+    max-width: 680px;
+    margin: auto;
+  }
+  :is(app-vacunas, app-donante, app-historial-medico) {
+    display: block;
+    margin: 16px auto;
+    max-width: 850px;
+  }
+}
+@media (min-width: 740px) {
+  app-bienvenida.ion-page ion-content main.bienvenida {
+    max-width: 1120px;
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+    padding: 24px;
+  }
+  app-bienvenida ion-content .bienvenida .portada {
+    width: 48%;
+    height: 75vh;
+    border-radius: 32px;
+  }
+  app-bienvenida ion-content .bienvenida .contenido {
+    justify-content: center;
+  }
+  app-registro.ion-page main.registro-layout {
+    max-width: 560px;
+    min-height: auto;
+    margin: 5vh auto;
+    border-radius: 24px;
+    background: white;
+    padding: 36px;
+    box-shadow: 0 14px 50px #173b3c0d;
+  }
+  app-home main.inicio {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    > * {
+      min-width: 0;
+      grid-column: 1/-1;
+    }
+    > .seccion {
+      grid-column: span 1;
+      margin-top: 0;
+    }
+    .bienvenida {
+      padding: 24px 26px;
+      background: linear-gradient(110deg, #dbefea, #f5eada);
+      border-radius: 22px;
+    }
+    h1 {
+      font-size: clamp(26px, 3vw, 38px);
+      margin: 0;
+    }
+    .ph.row {
+      margin: 0;
+    }
+  }
+  app-home app-red {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: end;
+  }
+  app-home app-red .accion {
+    min-height: 218px;
+    justify-content: center;
+  }
+  app-mascotas .pagina .datos-detalle {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  app-mascotas .pagina .editar {
+    width: auto;
+  }
+  app-mascotas .pagina .detalle-cabecera {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 22px;
+    align-items: center;
+    text-align: left;
+  }
+  app-mascotas .detalle-cabecera .avatar-grande {
+    margin: 0;
+    grid-row: span 2;
+  }
+  app-mascotas .detalle-cabecera h1 {
+    align-self: end;
+  }
+  app-mascotas .detalle-cabecera p {
+    align-self: start;
+  }
+  app-mascotas .pagina .acciones {
+    grid-template-columns: 1fr 1fr;
+  }
+  .con-sidebar ion-content main.pagina {
+    max-width: 1000px;
+    padding: 32px;
+  }
+  .con-sidebar ion-content main.perfil {
+    max-width: 800px;
+  }
+  app-buscar-donantes main.pagina,
+  app-solicitudes-sangre main.pagina {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+    > :not(section) {
+      grid-column: 1/-1;
+    }
+    > a:not(:first-child),
+    > .error {
+      order: 2;
+    }
+  }
+  app-conversaciones main.pagina,
+  app-notificaciones main.pagina {
+    background: white;
+    border-radius: 20px;
+    margin: 28px auto;
+  }
+}
+@media (max-width: 739px) {
+  .ph .row label {
+    flex: 1 1 100%;
+  }
+  .ph.tabs {
+    gap: 6px;
+  }
+  .ph.tabs button {
+    font-size: 0.88rem;
+    padding: 8px 11px;
+  }
+  ion-content main :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .ph .row button {
+    max-width: 100%;
+  }
+}
+app-bienvenida .alternativa {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at center, #fff4d9 0 32%, transparent 33%),
+    linear-gradient(135deg, #92d5c3, #d2ebe6);
+  font-size: clamp(62px, 10vw, 124px);
+  span:first-child {
+    transform: rotate(-10deg);
+  }
+  span:last-child {
+    transform: rotate(10deg);
+  }
+}
+.ph.page h1,
+.ph h2 {
+  font-weight: 700;
+}
+.ph.page form.row {
+  align-items: flex-end;
+}
+.ph.page form.row label {
+  flex: 1 1 160px;
+}
+.ph.page .panel h3 {
+  margin-top: 12px;
+}
+
+// El calendario y el detalle diario comparten el ancho disponible en escritorio.
+@media (min-width: 1200px) {
+  .agenda-mes {
+    display:grid;
+    grid-template-columns:minmax(0, 1.45fr) minmax(290px, 1fr);
+    gap:24px;
+    align-items:start;
+    > section:last-child {margin-top:16px}
+  }
+}
+@media (min-width: 1500px) {
+  .con-sidebar ion-content :is(main.inicio,main.ph.page,main.pagina) {
+    max-width: min(92%, 1440px);
+    padding-inline: 36px;
+  }
+  .con-sidebar :is(app-notificaciones,app-conversaciones) ion-content main.pagina {
+    max-width: 980px;
+  }
+  app-mascotas .pagina section[aria-labelledby="titulo-detalle"] {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    align-items:start;
+    > * {grid-column:1/-1; min-width:0}
+    > :is(app-resumen,.formulario) {grid-column:span 1}
+    > app-resumen .panel {margin:0}
+    > :is(app-dosis,app-procedimientos) {width:100%;max-width:1000px;margin:auto}
+    > .volver {justify-self:start}
+  }
+}

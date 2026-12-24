@@ -1,4 +1,9 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Subscription } from 'rxjs';
+import {ListadoComponent} from './listado';
+import { ProcedimientosComponent } from '../../bienestar/procedimientos';
+import { DosisComponent } from '../../bienestar/dosis';
+import { ResumenComponent } from '../../bienestar/resumen';
+import { Component, ChangeDetectorRef, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
 import { MascotaService } from '../../services/mascota.service';
@@ -8,12 +13,14 @@ import { VacunasComponent } from '../../components/vacunas.component';
 import { Donante } from '../../services/donante.service';
 import { DonanteComponent } from '../../components/donante.component';
 // Modelo de la vista: los valores null de la API se convierten en cadenas vacías al cargar.
-interface Mascota {
+export interface Mascota {
   id: number;
   nombre: string;
   especie: string;
   raza: string;
   fechaNacimiento?: string;
+  microchip?: string;
+  fechaMicrochip?: string;
   sexo?: string;
   foto?: string;
   donante?: Donante | null;
@@ -25,8 +32,11 @@ interface Mascota {
   standalone: true,
   templateUrl: './mascotas.page.html',
   styleUrls: ['./mascotas.page.scss'],
-  imports: [
+  imports: [ListadoComponent,
     IonContent,
+    ResumenComponent,
+    ProcedimientosComponent,
+    DosisComponent,
     FormsModule,
     RouterLink,
     HistorialMedicoComponent,
@@ -35,7 +45,11 @@ interface Mascota {
   ],
 
 })
-export class MascotasPage implements OnInit {
+export class MascotasPage {
+  private mascotaService = inject(MascotaService);
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+
   // Estado de pantalla: colección obtenida de la API y visibilidad del formulario.
   mascotas: Mascota[] = [];
   mostrarFormulario = false;
@@ -45,11 +59,16 @@ export class MascotasPage implements OnInit {
   raza = '';
   fechaNacimiento = '';
   sexo = '';
+  microchip = '';
+  fechaMicrochip = '';
   errorGuardado = '';
   guardando = false;
   hoy = new Date().toISOString().slice(0, 10);
 
   // Una selección abre la ficha de detalle; null permite mostrar el listado o el formulario.
+  revision = 0;
+  readonly secciones = ["Resumen", "Consultas", "Vacunas", "Desparasitación", "Procedimientos", "Donación", "Ver todo"];
+  seccion = "Ver todo";
   mascotaSeleccionada: Mascota | null = null;
 
   // La foto se guarda como Data URL para previsualizarla y enviarla en el JSON.
@@ -60,15 +79,12 @@ export class MascotasPage implements OnInit {
   // null significa alta nueva; un id indica que el formulario está editando una mascota existente.
   editandoId: number | null = null;
 
-  constructor(
-    private mascotaService: MascotaService,
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute
-  ) { }
+  cargandoLista = signal(false);
+  errorLista = signal(false);
+  private consulta?: Subscription;
 
-  // Carga inicial del componente.
-  ngOnInit(): void {
-    this.cargarMascotas();
+  ionViewWillLeave() {
+    this.consulta?.unsubscribe();
   }
 
   // Al entrar, restablece la vista y consulta las mascotas del usuario.
@@ -81,14 +97,22 @@ export class MascotasPage implements OnInit {
 
   // Carga las mascotas y abre la ficha solicitada desde Inicio.
   cargarMascotas(): void {
-    this.mascotaService.listar().subscribe({
+    this.consulta?.unsubscribe();
+    this.mascotas = [];
+    this.seccion = "Ver todo";
+    this.cargandoLista.set(true);
+    this.errorLista.set(false);
+    this.consulta = this.mascotaService.listar().subscribe({
       next: (mascotasBackend) => {
+        this.cargandoLista.set(false);
         this.mascotas = mascotasBackend.map((m) => ({
           id: m.id,
           nombre: m.nombre,
           especie: m.especie,
           raza: m.raza ?? '',
           fechaNacimiento: m.fechaNacimiento?.slice(0, 10) || '',
+          microchip: m.microchip || '',
+          fechaMicrochip: m.fechaMicrochip?.slice(0, 10) || '',
           sexo: m.sexo || '',
           foto: m.foto ?? '',
           donante: m.donante ?? null,
@@ -107,8 +131,9 @@ export class MascotasPage implements OnInit {
 
         this.cdr.detectChanges();
       },
-      error: (error) => {
-        console.error('Error al cargar las mascotas', error);
+      error: () => {
+        this.cargandoLista.set(false);
+        this.errorLista.set(true);
       },
     });
   }
@@ -158,6 +183,7 @@ export class MascotasPage implements OnInit {
 
   // Abre la ficha usando los datos que ya están cargados.
   verDetalle(mascota: Mascota): void {
+    this.seccion = "Ver todo";
     this.mascotaSeleccionada = mascota;
   }
 
@@ -171,6 +197,14 @@ export class MascotasPage implements OnInit {
   }
 
   // Cierra la ficha sin volver a consultar la API.
+  private mostrarErrorGuardado(estado: number): void {
+    this.guardando = false;
+    this.errorGuardado = estado === 409
+      ? 'Ese número de microchip ya está registrado.'
+      : 'No pudimos guardar la mascota. Conservamos tus datos para reintentar.';
+    this.cdr.markForCheck();
+  }
+
   volverAlListado(): void {
     this.mascotaSeleccionada = null;
   }
@@ -181,6 +215,8 @@ export class MascotasPage implements OnInit {
     this.nombre = '';
     this.especie = '';
     this.raza = '';
+    this.microchip = '';
+    this.fechaMicrochip = '';
     this.fechaNacimiento = ''; this.sexo = ''; this.errorGuardado = '';
     this.mascotaSeleccionada = null;
     this.mostrarFormulario = true;
@@ -205,6 +241,17 @@ export class MascotasPage implements OnInit {
       this.errorGuardado = 'La fecha de nacimiento debe ser válida y no puede ser futura.'; return;
     }
     if (this.sexo && !['macho', 'hembra'].includes(this.sexo)) { this.errorGuardado = 'Selecciona macho o hembra.'; return; }
+    const microchip = this.microchip.replace(/[\s-]/g, '');
+    if (this.microchip.trim() && !/^\d{15}$/.test(microchip)) {
+      this.errorGuardado = 'El microchip debe tener 15 dígitos.';
+      return;
+    }
+    if (this.fechaMicrochip && (!microchip || this.fechaMicrochip > this.hoy)) {
+      this.errorGuardado = microchip
+        ? 'La fecha de implantación no puede ser futura.'
+        : 'Indica el número de microchip o borra la fecha de implantación.';
+      return;
+    }
     this.guardando = true;
     // Normaliza espacios del nombre y la raza antes de enviar el formulario.
     const datos = {
@@ -212,6 +259,9 @@ export class MascotasPage implements OnInit {
       especie: this.especie,
       raza: this.raza.trim(),
       foto: this.foto,
+      ...(microchip || this.editandoId !== null
+        ? { microchip: microchip || null, fechaMicrochip: this.fechaMicrochip || null }
+        : {}),
       ...(this.editandoId !== null || this.fechaNacimiento ? { fechaNacimiento: this.fechaNacimiento || null } : {}),
       ...(this.editandoId !== null || this.sexo ? { sexo: this.sexo || null } : {}),
     };
@@ -226,6 +276,8 @@ export class MascotasPage implements OnInit {
             especie: mascotaActualizada.especie,
             raza: mascotaActualizada.raza ?? '',
             fechaNacimiento: mascotaActualizada.fechaNacimiento?.slice(0, 10) || '',
+            microchip: mascotaActualizada.microchip || '',
+            fechaMicrochip: mascotaActualizada.fechaMicrochip?.slice(0, 10) || '',
             sexo: mascotaActualizada.sexo || '',
             foto: mascotaActualizada.foto ?? '',
             // La actualización de datos no devuelve la relación de donante.
@@ -243,7 +295,7 @@ export class MascotasPage implements OnInit {
           this.cdr.detectChanges();
         },
         error: (error) => {
-          this.guardando = false; this.errorGuardado = 'No pudimos guardar la mascota. Conservamos tus datos para reintentar.'; this.cdr.markForCheck();
+          this.mostrarErrorGuardado(error?.status);
         },
       });
     } else {
@@ -258,6 +310,8 @@ export class MascotasPage implements OnInit {
               especie: mascotaCreada.especie,
               raza: mascotaCreada.raza ?? '',
               fechaNacimiento: mascotaCreada.fechaNacimiento?.slice(0, 10) || '',
+              microchip: mascotaCreada.microchip || '',
+              fechaMicrochip: mascotaCreada.fechaMicrochip?.slice(0, 10) || '',
               sexo: mascotaCreada.sexo || '',
               foto: mascotaCreada.foto ?? '',
             },
@@ -267,7 +321,7 @@ export class MascotasPage implements OnInit {
           this.cdr.detectChanges();
         },
         error: (error) => {
-          this.guardando = false; this.errorGuardado = 'No pudimos guardar la mascota. Conservamos tus datos para reintentar.'; this.cdr.markForCheck();
+          this.mostrarErrorGuardado(error?.status);
         },
       });
     }
@@ -279,6 +333,8 @@ export class MascotasPage implements OnInit {
     this.nombre = mascota.nombre;
     this.especie = mascota.especie;
     this.raza = mascota.raza;
+    this.microchip = mascota.microchip || '';
+    this.fechaMicrochip = mascota.fechaMicrochip || '';
     this.fechaNacimiento = mascota.fechaNacimiento || ''; this.sexo = mascota.sexo || ''; this.errorGuardado = '';
 
     this.mascotaSeleccionada = null;

@@ -1,10 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnChanges,
-  OnDestroy,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
   AbstractControl,
@@ -320,6 +314,9 @@ function ordenFechas(
   `],
 })
 export class VacunasComponent implements OnChanges, OnDestroy {
+  private servicio = inject(VacunaService);
+  private cdr = inject(ChangeDetectorRef);
+
   @Input() mascotaId!: number;
 
   vacunas: Vacuna[] = [];
@@ -351,11 +348,6 @@ export class VacunasComponent implements OnChanges, OnDestroy {
       validators: [fechaValida],
     }),
   }, { validators: ordenFechas });
-
-  constructor(
-    private servicio: VacunaService,
-    private cdr: ChangeDetectorRef
-  ) {}
 
   ngOnChanges(): void {
     // Evita que una respuesta anterior aparezca en otra mascota.

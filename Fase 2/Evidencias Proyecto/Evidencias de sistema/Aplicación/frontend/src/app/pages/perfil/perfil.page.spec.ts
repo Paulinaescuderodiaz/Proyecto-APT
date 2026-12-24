@@ -19,7 +19,7 @@ describe('Perfil: consulta y edición persistida', () => {
   });
   afterEach(() => { http.verify(); localStorage.clear(); TestBed.resetTestingModule(); });
   function abrir() {
-    const fixture = TestBed.createComponent(PerfilPage); fixture.detectChanges();
+    const fixture = TestBed.createComponent(PerfilPage); fixture.componentInstance.ionViewWillEnter(); fixture.detectChanges();
     const req = http.expectOne(url);
     expect(req.request.headers.get('Authorization')).toBe('Bearer token-ana');
     req.flush(ana); fixture.detectChanges(); return fixture;
@@ -58,7 +58,7 @@ describe('Perfil: consulta y edición persistida', () => {
     expect(c.nombre()).toBe(''); expect(c.correo()).toBe(''); expect(c.error()).toContain('cargar');
   });
   it('cancela solicitudes al salir para evitar respuestas de otra sesión', () => {
-    const f = TestBed.createComponent(PerfilPage); f.detectChanges();
+    const f = TestBed.createComponent(PerfilPage); f.componentInstance.ionViewWillEnter(); f.detectChanges();
     const req = http.expectOne(url); f.componentInstance.ionViewWillLeave(); expect(req.cancelled).toBe(true);
   });
 });

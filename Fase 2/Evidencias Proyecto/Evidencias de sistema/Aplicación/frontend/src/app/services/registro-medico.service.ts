@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -28,12 +28,10 @@ export interface RegistroMedicoData {
 
 @Injectable({ providedIn: 'root' })
 export class RegistroMedicoService {
-  private apiUrl = 'http://localhost:3000/api/registros-medicos';
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
-  constructor(
-    private http: HttpClient,
-    private authService: AuthService
-  ) {}
+  private apiUrl = 'http://localhost:3000/api/registros-medicos';
 
   // El backend verifica el token y que la mascota pertenezca al usuario.
   private headers(): HttpHeaders {

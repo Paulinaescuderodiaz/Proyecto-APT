@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 export interface Donante {
@@ -34,9 +34,9 @@ export interface ResultadoBusquedaDonantes {
   providedIn: 'root',
 })
 export class DonanteService {
-  private readonly url = 'http://localhost:3000/api/donantes';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly url = 'http://localhost:3000/api/donantes';
 
   registrar(datos: CrearDonante) {
     // Recupera el token actual en cada inscripción.

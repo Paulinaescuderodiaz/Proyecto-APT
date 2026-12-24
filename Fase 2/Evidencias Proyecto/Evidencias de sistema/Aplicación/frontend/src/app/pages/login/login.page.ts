@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef } from "@angular/core";
+import { Component, ChangeDetectorRef, inject } from "@angular/core";
 import { FormsModule, NgForm } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { IonContent } from "@ionic/angular";
@@ -12,17 +12,15 @@ import { AuthService } from "../../services/auth.service";
   imports: [IonContent, FormsModule, RouterLink],
 })
 export class LoginPage {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   // Estado del formulario enlazado al HTML con ngModel; mensaje contiene el aviso del último intento.
   correo = "";
   clave = "";
   mostrarClave = false;
   mensaje = "";
-
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) { }
 
   // Valida los campos antes de solicitar una sesión al backend.
   ingresar(formulario: NgForm): void {
