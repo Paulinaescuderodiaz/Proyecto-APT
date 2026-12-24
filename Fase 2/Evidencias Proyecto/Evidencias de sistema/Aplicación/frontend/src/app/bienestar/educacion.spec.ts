@@ -20,3 +20,12 @@ it('valida la longitud mínima real del texto del borrador', () => {
   expect(() => validarTexto(t)).not.toThrow();
   expect(() => validarTexto({ ...t, contenido: ' '.repeat(50) })).toThrow(/Contenido/);
 });
+import { puedeRevisar } from './educacion';
+it('impide la autorrevisión y exige estado en revisión y rol docente', () => {
+  const p = { id: 1, nombre: 'Test', rol: 'docente' as const, email: 'test@example.com' };
+  const a = { estado: 'en_revision', autor: { id: 2, nombre: 'Autor' } };
+  expect(puedeRevisar(p, a)).toBe(true);
+  expect(puedeRevisar({ ...p, id: 2 }, a)).toBe(false);
+  expect(puedeRevisar({ ...p, rol: 'estudiante' }, a)).toBe(false);
+  expect(puedeRevisar(p, { ...a, estado: 'publicado' })).toBe(false);
+});

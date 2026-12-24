@@ -130,6 +130,24 @@ export class EducacionPage extends Panel {
       await this.load();
     }, 'Enviado a revisión.');
   }
+  motivo = '';
+  puedeRevisar = puedeRevisar;
+  revisar(a: Articulo, accion: 'aprobar' | 'rechazar') {
+    if (accion === 'aprobar' && !confirm('¿Publicar este artículo para toda la comunidad?')) return;
+    this.run(
+      async () => {
+        if (accion === 'rechazar' && this.motivo.trim().length < 10)
+          throw Error('Explica las correcciones en al menos 10 caracteres.');
+        await this.api.save(
+          'articulos/' + a.id + '/' + accion,
+          accion === 'aprobar' ? {} : { motivo: this.motivo.trim() },
+        );
+        this.volver();
+        await this.load();
+      },
+      accion === 'aprobar' ? 'Artículo publicado.' : 'Correcciones enviadas.',
+    );
+  }
   ionViewWillEnter() {
     this.vista = 'Biblioteca';
     this.volver();
@@ -149,6 +167,7 @@ export class EducacionPage extends Panel {
     this.volver();
   }
   volver() {
+    this.motivo = '';
     this.borrador = undefined;
     this.archivo = undefined;
     if (this.imagen()) URL.revokeObjectURL(this.imagen());
@@ -158,6 +177,10 @@ export class EducacionPage extends Panel {
     this.message.set('');
   }
   async load(n = 1) {
+    if (this.vista === 'Revisión docente') {
+      this.lista.set(await this.api.get<Articulo[]>('articulos/revision'));
+      return;
+    }
     if (this.vista === 'Mis artículos') {
       this.lista.set(await this.api.get<Articulo[]>('articulos/mios'));
       return;
@@ -183,4 +206,8 @@ export class EducacionPage extends Panel {
       }
     });
   }
+}
+
+export function puedeRevisar(p: PerfilUsuario | null, a: Pick<Articulo, 'autor' | 'estado'>) {
+  return p?.rol === 'docente' && p.id !== a.autor.id && a.estado === 'en_revision';
 }

@@ -18,6 +18,12 @@
         (click)="cambiar(tab)"
       >
         {{tab}}</button
+      >} @if(cuenta.rol==='docente'){<button
+        [attr.aria-pressed]="vista==='Revisión docente'"
+        [disabled]="busy()"
+        (click)="cambiar('Revisión docente')"
+      >
+        Revisión docente</button
       >}
       <button (click)="editar()" [disabled]="busy()">Nuevo artículo</button>
     </nav>
@@ -87,7 +93,27 @@
       <p><strong>{{a.resumen}}</strong></p>
       <p class="body">{{a.contenido}}</p>
       <small>{{a.aviso}}</small>
-      @if(vista==='Mis artículos' && (a.estado==='borrador'||a.estado==='rechazado')){
+      @if(vista==='Revisión docente'){ @if(puedeRevisar(perfil(),a)){
+      <form ngNativeValidate (ngSubmit)="revisar(a,'rechazar')">
+        <label
+          >Motivo de devolución (10 a 500 caracteres)<textarea
+            name="motivo"
+            required
+            minlength="10"
+            maxlength="500"
+            [(ngModel)]="motivo"
+          ></textarea>
+        </label>
+        <div class="row">
+          <button type="button" [disabled]="busy()" (click)="revisar(a,'aprobar')">
+            Aprobar y publicar
+          </button>
+          <button class="alt" [disabled]="busy()">Solicitar cambios</button>
+        </div>
+      </form>
+      }@else{
+      <p>Este artículo necesita la revisión de otro docente.</p>
+      }} @if(vista==='Mis artículos' && (a.estado==='borrador'||a.estado==='rechazado')){
       @if(a.motivoRechazo){
       <p>Correcciones solicitadas · {{a.motivoRechazo}}</p>
       }
