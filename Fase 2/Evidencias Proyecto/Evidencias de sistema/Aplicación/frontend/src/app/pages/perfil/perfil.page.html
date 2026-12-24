@@ -34,5 +34,6 @@
     @if (error()) { <p role="alert">{{ error() }}</p>@if (!editando()) { <button type="button" (click)="ionViewWillEnter()">Reintentar</button> } }
     @if (exito()) { <p role="status">{{ exito() }}</p> }
     <button type="button" class="cerrar-sesion" (click)="cerrarSesion()">Cerrar sesión</button>
+    @if (cuenta(); as usuario) { <ph-roles [cuenta]="usuario" /> }
   </main>
 </ion-content>

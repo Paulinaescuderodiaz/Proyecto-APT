@@ -19,6 +19,9 @@ export class Api {
       this.http.get(this.root + path, { headers: this.headers, responseType: 'blob' }),
     );
   }
+  put<T>(path: string, body: unknown) {
+    return firstValueFrom(this.http.put<T>(this.root + path, body, { headers: this.headers }));
+  }
   save<T = unknown>(path: string, body: unknown, id?: number) {
     return firstValueFrom(
       this.http.request<T>(id ? 'PUT' : 'POST', this.root + path + (id ? '/' + id : ''), {

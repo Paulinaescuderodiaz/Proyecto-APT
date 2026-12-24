@@ -17,6 +17,7 @@ interface LoginData {
 }
 
 export interface PerfilUsuario {
+  rol?: "docente" | "estudiante" | "tutor";
   id: number; nombre: string; email: string; telefono?: string | null; comuna?: string | null;
 }
 
