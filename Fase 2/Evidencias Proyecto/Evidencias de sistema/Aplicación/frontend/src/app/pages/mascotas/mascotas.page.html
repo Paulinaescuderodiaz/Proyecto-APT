@@ -40,6 +40,12 @@
             <dd>{{ mascota.raza || 'Sin especificar' }}</dd>
           </div>
           <div><dt>Fecha de nacimiento</dt><dd>{{ mascota.fechaNacimiento || 'Sin especificar' }}</dd></div>
+          @if (mascota.microchip) {
+            <div><dt>Microchip</dt><dd>{{ mascota.microchip }}</dd></div>
+            @if (mascota.fechaMicrochip) {
+              <div><dt>Implantación</dt><dd>{{ mascota.fechaMicrochip }}</dd></div>
+            }
+          }
           <div><dt>Sexo</dt><dd>{{ mascota.sexo || 'Sin especificar' }}</dd></div>
         </dl>
 
@@ -144,6 +150,10 @@
         <input id="fecha-nacimiento" name="fechaNacimiento" type="date" [max]="hoy" [(ngModel)]="fechaNacimiento" />
         <label for="sexo">Sexo (opcional)</label>
         <select id="sexo" name="sexo" [(ngModel)]="sexo"><option value="">Sin especificar</option><option value="macho">Macho</option><option value="hembra">Hembra</option></select>
+        <label for="microchip">Microchip de 15 dígitos (opcional)</label>
+        <input id="microchip" name="microchip" inputmode="numeric" [(ngModel)]="microchip" placeholder="985 112 345 678 901" />
+        <label for="fecha-microchip">Fecha de implantación (opcional)</label>
+        <input id="fecha-microchip" name="fechaMicrochip" type="date" [max]="hoy" [(ngModel)]="fechaMicrochip" />
         @if (errorGuardado) { <p role="alert" class="error">{{ errorGuardado }}</p> }
         <!-- Espera a que termine la lectura de la foto. -->
         <div class="acciones">

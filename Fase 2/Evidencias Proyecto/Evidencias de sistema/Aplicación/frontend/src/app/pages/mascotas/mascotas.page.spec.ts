@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { NgForm } from '@angular/forms';
 import { vi } from 'vitest';
 import { By } from '@angular/platform-browser';
@@ -86,4 +86,60 @@ describe('MascotasPage', () => {
     expect(component.mascotas[0].fechaNacimiento).toBe('2023-03-10'); expect(component.mascotas[0].sexo).toBe('hembra');
   });
 
+
+  it('normaliza el microchip sin perder ceros y permite quitarlo junto con su fecha', () => {
+    const servicio = TestBed.inject(MascotaService);
+    const mascota = { id: 9, nombre: 'Sol', especie: 'Gato', raza: '', foto: '' };
+    const chip = { microchip: '001234567890123', fechaMicrochip: '2024-03-01' };
+    servicio.crear = vi.fn().mockReturnValue(of({ ...mascota, ...chip }));
+    servicio.actualizar = vi.fn().mockReturnValue(of(mascota));
+    component.abrirFormulario();
+    component.nombre = mascota.nombre;
+    component.especie = mascota.especie;
+    component.microchip = '001 234-567 890 123';
+    component.fechaMicrochip = chip.fechaMicrochip;
+    component.agregar({ invalid: false } as NgForm);
+    expect(servicio.crear).toHaveBeenCalledWith(expect.objectContaining(chip));
+    component.editarMascota(component.mascotas[0]);
+    expect(component.microchip).toBe(chip.microchip);
+    expect(component.fechaMicrochip).toBe(chip.fechaMicrochip);
+    component.microchip = '';
+    component.fechaMicrochip = '';
+    component.agregar({ invalid: false } as NgForm);
+    expect(servicio.actualizar).toHaveBeenCalledWith(9, expect.objectContaining({
+      microchip: null, fechaMicrochip: null,
+    }));
+    expect(component.mascotas[0].microchip).toBeFalsy();
+  });
+
+  it.each([
+    ['123', '', '15 dígitos'],
+    ['', '2024-01-01', 'Indica el número'],
+    ['001234567890123', '2999-01-01', 'futura'],
+  ])('rechaza el microchip %s con fecha %s', (numero, fecha, mensaje) => {
+    const servicio = TestBed.inject(MascotaService);
+    servicio.crear = vi.fn();
+    component.abrirFormulario();
+    component.nombre = 'Sol';
+    component.especie = 'Gato';
+    component.microchip = numero;
+    component.fechaMicrochip = fecha;
+    component.agregar({ invalid: false } as NgForm);
+    expect(servicio.crear).not.toHaveBeenCalled();
+    expect(component.errorGuardado).toContain(mensaje);
+  });
+
+  it('conserva el formulario si el microchip ya está registrado', () => {
+    const servicio = TestBed.inject(MascotaService);
+    servicio.crear = vi.fn().mockReturnValue(throwError(() => ({ status: 409 })));
+    component.abrirFormulario();
+    component.nombre = 'Sol';
+    component.especie = 'Gato';
+    component.microchip = '001234567890123';
+    component.agregar({ invalid: false } as NgForm);
+    expect(component.errorGuardado).toContain('ya está registrado');
+    expect(component.microchip).toBe('001234567890123');
+    expect(component.guardando).toBe(false);
+    expect(component.mostrarFormulario).toBe(true);
+  });
 });

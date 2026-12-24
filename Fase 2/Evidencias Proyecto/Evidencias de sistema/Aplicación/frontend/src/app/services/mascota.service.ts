@@ -10,6 +10,8 @@ export interface MascotaBackend {
   especie: string;
   raza: string | null;
   fechaNacimiento?: string | null;
+  microchip?: string | null;
+  fechaMicrochip?: string | null;
   sexo?: string | null;
   foto: string | null;
   usuarioId: number;
@@ -24,6 +26,8 @@ interface MascotaData {
   especie: string;
   raza?: string;
   fechaNacimiento?: string | null;
+  microchip?: string | null;
+  fechaMicrochip?: string | null;
   sexo?: string | null;
   foto?: string;
 }
