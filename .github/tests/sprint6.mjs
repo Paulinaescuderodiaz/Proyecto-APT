@@ -3,6 +3,9 @@ import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+const out = process.env.DEMO_OUTPUT || '/tmp/pethub-sprint6';
+await mkdir(out, { recursive: true });
 const db = new URL(process.env.DATABASE_URL);
 assert.equal(db.hostname, 'localhost');
 assert.match(db.pathname, /^\/[a-z0-9_]+_test$/);
@@ -60,6 +63,13 @@ try {
   assert.equal(await p.getByRole('button', { name: 'Nuevo artículo' }).count(), 0);
   await go('mascotas');
   await click('Ver ficha de Luna');
+  const chip = '00' + Date.now();
+  await click('Editar datos');
+  await p.fill('#microchip', chip);
+  await p.fill('#fecha-microchip', '2025-02-01');
+  await click('Guardar cambios');
+  await click('Ver ficha de Luna');
+  await see(chip);
   await click('Resumen');
   await see('0 consultas');
   await click('Desparasitación');
@@ -93,6 +103,7 @@ try {
   await see('Control · 2026-02-20');
   await click('Resumen');
   await see('2 desparasitaciones');
+  await p.screenshot({ path: out + '/ficha.png' });
   console.log('Ficha y tratamientos OK');
   await login(docente);
   await go('perfil');
@@ -131,6 +142,7 @@ try {
   await p.selectOption('select[name=clinica]', { label: nombre + ' · Santiago' });
   await click('Guardar cita');
   await see('Luna · Control anual');
+  await p.screenshot({ path: out + '/agenda.png' });
   await click('Editar cita');
   await p.selectOption('select[name=estado]', 'cancelada');
   await click('Guardar cita');
@@ -164,6 +176,7 @@ try {
     await p.locator('img.cover').waitFor();
   }
   await leer();
+  await p.screenshot({ path: out + '/autor.png' });
   await click('Enviar a revisión');
   await see('Enviado a revisión.');
   await login(docente);
@@ -188,6 +201,7 @@ try {
   await go('educacion');
   await click('Revisión docente');
   await leer();
+  await p.screenshot({ path: out + '/revision.png' });
   await click('Aprobar y publicar');
   await see('Artículo publicado.');
   await click('Biblioteca');
@@ -196,7 +210,6 @@ try {
   await leer();
   await see('Resumen de demostración corregido');
   console.log('Biblioteca, portada, edición y revisión OK');
-  // SIGUIENTE
   assert.deepEqual(errors, []);
 } catch (e) {
   console.log((await p.locator('body').innerText()).slice(-600));
