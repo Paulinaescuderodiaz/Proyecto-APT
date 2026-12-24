@@ -1,3 +1,4 @@
+const { aFecha } = require("../lib/fecha");
 const prisma = require("../lib/prisma");
 const { AVISO_VALIDACION_VETERINARIA } = require("../lib/avisos");
 
@@ -15,8 +16,8 @@ function normalizarMicrochip(texto) {
 
 // S6: valida la fecha de implantación del microchip (válida y no futura). Devuelve el error o null.
 function errorFechaMicrochip(fecha) {
-  const f = new Date(fecha);
-  if (isNaN(f.getTime())) return "La fecha del microchip no es válida";
+  const f = aFecha(fecha);
+  if (!f) return "La fecha del microchip no es válida";
   if (f > new Date()) return "La fecha del microchip no puede ser futura";
   return null;
 }
@@ -27,6 +28,22 @@ async function microchipEnUso(microchip, mascotaId) {
   return Boolean(otra && otra.id !== mascotaId);
 }
 
+function errorDatos({ nombre, especie, raza, foto, fechaNacimiento, sexo, microchip, fechaMicrochip }) {
+  for (const campo of [nombre, especie]) {
+    if (campo !== undefined && (typeof campo !== "string" || !campo.trim())) return "Nombre y especie deben ser textos no vacíos";
+  }
+  if ([raza, foto, microchip, fechaMicrochip, fechaNacimiento, sexo].some(v => v != null && typeof v !== "string")) {
+    return "Los datos opcionales deben ser texto";
+  }
+  if (fechaNacimiento) {
+    const fecha = aFecha(fechaNacimiento);
+    if (!fecha) return "La fecha de nacimiento no es válida";
+    if (fecha > new Date()) return "La fecha de nacimiento no puede ser futura";
+  }
+  if (sexo && !["macho", "hembra"].includes(sexo.toLowerCase())) return "El sexo debe ser macho o hembra";
+  return null;
+}
+
 async function crearMascota(req, res) {
   try {
     const { nombre, especie, raza, fechaNacimiento, sexo, foto, microchip, fechaMicrochip } = req.body;
@@ -35,6 +52,9 @@ async function crearMascota(req, res) {
     if (!nombre || !especie) {
       return res.status(400).json({ error: "Faltan datos: nombre y especie son obligatorios" });
     }
+
+    const invalido = errorDatos(req.body);
+    if (invalido) return res.status(400).json({ error: invalido });
 
     // S6: microchip y su fecha (ambos opcionales)
     let microchipLimpio = null;
@@ -60,7 +80,7 @@ async function crearMascota(req, res) {
         especie,
         raza: raza || null,
         fechaNacimiento: fechaNacimiento ? new Date(fechaNacimiento) : null,
-        sexo: sexo || null,
+        sexo: sexo?.toLowerCase() || null,
         foto: foto || null,
         microchip: microchipLimpio,
         fechaMicrochip: fechaMicrochip ? new Date(fechaMicrochip) : null,
@@ -70,6 +90,7 @@ async function crearMascota(req, res) {
 
     res.status(201).json(mascota);
   } catch (error) {
+    if (error.code === "P2002") return res.status(409).json({ error: "Ese número de microchip ya está registrado" });
     console.error(error);
     res.status(500).json({ error: "Error al registrar la mascota" });
   }
@@ -108,19 +129,8 @@ async function actualizarMascota(req, res) {
       return res.status(404).json({ error: "Mascota no encontrada" });
     }
 
-        // S5: validar la fecha de nacimiento (si viene) y el sexo (si viene)
-    if (fechaNacimiento) {
-      const fecha = new Date(fechaNacimiento);
-      if (isNaN(fecha.getTime())) {
-        return res.status(400).json({ error: "La fecha de nacimiento no es válida" });
-      }
-      if (fecha > new Date()) {
-        return res.status(400).json({ error: "La fecha de nacimiento no puede ser futura" });
-      }
-    }
-    if (sexo && !["macho", "hembra"].includes(String(sexo).toLowerCase())) {
-      return res.status(400).json({ error: "El sexo debe ser macho o hembra" });
-    }
+    const invalido = errorDatos(req.body);
+    if (invalido) return res.status(400).json({ error: invalido });
 
     // S6: microchip. undefined = no cambiar; "" o null = quitar el microchip (y su fecha)
     let nuevoMicrochip = existente.microchip;
@@ -167,6 +177,7 @@ async function actualizarMascota(req, res) {
 
     res.json(mascota);
   } catch (error) {
+    if (error.code === "P2002") return res.status(409).json({ error: "Ese número de microchip ya está registrado" });
     console.error(error);
     res.status(500).json({ error: "Error al actualizar la mascota" });
   }

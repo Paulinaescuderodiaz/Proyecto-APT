@@ -1,3 +1,4 @@
+const { aFecha } = require("../lib/fecha");
 const prisma = require("../lib/prisma");
 
 // Valores permitidos
@@ -29,12 +30,6 @@ function errorTexto(valor, max, nombre) {
   return null;
 }
 
-// Convierte un texto en Date; devuelve null si no es una fecha válida
-function aFecha(valor) {
-  if (typeof valor !== "string" && !(valor instanceof Date)) return null;
-  const fecha = new Date(valor);
-  return Number.isNaN(fecha.getTime()) ? null : fecha;
-}
 
 // Valida las horas de anticipación del aviso: entero entre 1 y 168
 function errorAviso(horas) {

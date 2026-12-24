@@ -1,3 +1,4 @@
+const { aFecha } = require("../lib/fecha");
 const prisma = require("../lib/prisma");
 
 // Tipos permitidos: "procedimiento" (ej: limpieza dental) o "cirugia" (ej: esterilización)
@@ -18,12 +19,6 @@ function errorTexto(valor, max, nombre) {
   return null;
 }
 
-// Convierte un texto de fecha en Date; devuelve null si no es válida
-function aFecha(valor) {
-  if (typeof valor !== "string" && !(valor instanceof Date)) return null;
-  const fecha = new Date(valor);
-  return Number.isNaN(fecha.getTime()) ? null : fecha;
-}
 
 // Valida los campos de texto opcionales del detalle del procedimiento
 function errorDetalle({ nombre, veterinario, clinica, detalle, anestesia, recomendaciones }) {
@@ -43,7 +38,7 @@ async function crearProcedimiento(req, res) {
     const usuarioId = req.usuario.id;
     const { mascotaId, tipo, nombre, fecha, veterinario, clinica, detalle, anestesia, recomendaciones, fechaControl } = req.body;
 
-    if (!mascotaId || !tipo || !nombre || !fecha) {
+    if (!mascotaId || !tipo || typeof nombre !== "string" || !nombre.trim() || !fecha) {
       return res.status(400).json({
         error: "Faltan datos: mascota, tipo, nombre y fecha son obligatorios",
       });
