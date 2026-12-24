@@ -1,0 +1,38 @@
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app-layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--pethub-background);
+}
+
+.contenido-principal {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+ion-router-outlet {
+  position: absolute;
+  inset: 0;
+}
+
+app-web-sidebar {
+  display: none;
+}
+
+/* Navegación lateral para escritorio */
+@media (min-width: 1024px) {
+  .con-sidebar app-web-sidebar {
+    display: block;
+  }
+}

@@ -1,4 +1,18 @@
-<!-- Contenedor de Ionic; el router-outlet muestra las páginas sin recargar todo el navegador. -->
+
 <ion-app>
-  <ion-router-outlet></ion-router-outlet>
+
+  <div
+    class="app-layout"
+    [class.con-sidebar]="mostrarSidebar">
+
+    @if (mostrarSidebar) {
+      <app-web-sidebar />
+    }
+
+    <div class="contenido-principal">
+      <ion-router-outlet></ion-router-outlet>
+    </div>
+
+  </div>
+
 </ion-app>

@@ -1,12 +1,40 @@
-import { Component } from '@angular/core';
-import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
-// Componente raíz: aloja el contenedor Ionic y la página correspondiente a la ruta actual.
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { WebSidebarComponent } from './components/web-sidebar/web-sidebar.component';
+
 @Component({
   selector: 'app-root',
-  templateUrl: 'app.component.html',
-  imports: [IonApp, IonRouterOutlet],
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  imports: [
+    IonApp,
+    IonRouterOutlet,
+    WebSidebarComponent
+  ],
 })
 export class AppComponent {
-  constructor() {}
+
+  private router = inject(Router);
+
+  get mostrarSidebar(): boolean {
+    const ruta = this.router.url.split(/[?#]/)[0];
+
+    const rutasPrivadas = [
+      '/home',
+      '/mascotas',
+      '/perfil',
+      '/solicitudes-sangre',
+      '/buscar-donantes',
+      '/conversaciones',
+      '/notificaciones'
+    ];
+
+    return rutasPrivadas.some(
+      privada =>
+        ruta === privada ||
+        ruta.startsWith(privada + '/')
+    );
+  }
 }

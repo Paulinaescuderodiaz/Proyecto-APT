@@ -1,0 +1,58 @@
+
+<aside class="sidebar">
+
+  <a class="marca" routerLink="/home">
+    <div class="marca-icono">
+      <ion-icon name="paw-outline" aria-hidden="true"></ion-icon>
+    </div>
+
+    <div>
+      <span class="marca-nombre">PetHub</span>
+      <span class="marca-subtitulo">Cuidamos lo que amas</span>
+    </div>
+  </a>
+
+  <p class="menu-titulo">MENÚ PRINCIPAL</p>
+
+  <nav class="navegacion" aria-label="Menú principal">
+
+    @for (item of menu; track item.ruta) {
+      <a
+        class="menu-item"
+        [routerLink]="item.ruta"
+        routerLinkActive="activo"
+        ariaCurrentWhenActive="page">
+
+        <ion-icon
+          [name]="item.icono"
+          aria-hidden="true">
+        </ion-icon>
+
+        <span>{{ item.nombre }}</span>
+
+      </a>
+    }
+
+  </nav>
+
+  <div class="sidebar-footer">
+
+    <button
+      type="button"
+      class="cerrar-sesion"
+      (click)="cerrarSesion()">
+
+      <ion-icon
+        name="log-out-outline"
+        aria-hidden="true">
+      </ion-icon>
+
+      <span>Cerrar sesión</span>
+
+    </button>
+
+    <p class="version">PetHub · Plataforma web</p>
+
+  </div>
+
+</aside>
