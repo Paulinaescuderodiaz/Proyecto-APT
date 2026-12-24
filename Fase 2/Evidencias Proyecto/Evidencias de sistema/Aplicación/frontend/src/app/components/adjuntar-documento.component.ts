@@ -1,12 +1,4 @@
-import {
-  Component,
-  Input,
-  OnChanges,
-  OnDestroy,
-  ChangeDetectorRef,
-  ViewChild,
-  ElementRef,
-} from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Documento, DocumentoService } from '../services/documento.service';
@@ -190,6 +182,10 @@ import { Documento, DocumentoService } from '../services/documento.service';
   `],
 })
 export class AdjuntarDocumentoComponent implements OnChanges, OnDestroy {
+  private documentoService = inject(DocumentoService);
+  private cdr = inject(ChangeDetectorRef);
+  private sanitizer = inject(DomSanitizer);
+
   @Input() registroMedicoId!: number;
 
   archivoSeleccionado: File | null = null;
@@ -219,12 +215,6 @@ export class AdjuntarDocumentoComponent implements OnChanges, OnDestroy {
   ];
 
   private readonly tamanoMaximo = 5 * 1024 * 1024;
-
-  constructor(
-    private documentoService: DocumentoService,
-    private cdr: ChangeDetectorRef,
-    private sanitizer: DomSanitizer
-  ) {}
 
   ngOnChanges(): void {
     // Limpia el estado si el componente recibe otro registro médico.

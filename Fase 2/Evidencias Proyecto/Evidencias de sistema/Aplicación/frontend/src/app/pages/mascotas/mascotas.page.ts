@@ -2,7 +2,7 @@ import {ListadoComponent} from './listado';
 import { ProcedimientosComponent } from '../../bienestar/procedimientos';
 import { DosisComponent } from '../../bienestar/dosis';
 import { ResumenComponent } from '../../bienestar/resumen';
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
 import { MascotaService } from '../../services/mascota.service';
@@ -45,6 +45,10 @@ export interface Mascota {
 
 })
 export class MascotasPage implements OnInit {
+  private mascotaService = inject(MascotaService);
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+
   // Estado de pantalla: colección obtenida de la API y visibilidad del formulario.
   mascotas: Mascota[] = [];
   mostrarFormulario = false;
@@ -73,12 +77,6 @@ export class MascotasPage implements OnInit {
 
   // null significa alta nueva; un id indica que el formulario está editando una mascota existente.
   editandoId: number | null = null;
-
-  constructor(
-    private mascotaService: MascotaService,
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute
-  ) { }
 
   // Carga inicial del componente.
   ngOnInit(): void {

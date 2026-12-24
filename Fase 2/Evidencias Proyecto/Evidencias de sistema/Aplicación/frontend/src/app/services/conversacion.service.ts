@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 export interface Conversacion {
@@ -16,8 +16,9 @@ export interface Mensaje {
 
 @Injectable({ providedIn: 'root' })
 export class ConversacionService {
+  private http = inject(HttpClient);
+
   private readonly url = 'http://localhost:3000/api/conversaciones';
-  constructor(private http: HttpClient) {}
   private opciones() {
     const token = localStorage.getItem('pethub_token');
     return { headers: new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };

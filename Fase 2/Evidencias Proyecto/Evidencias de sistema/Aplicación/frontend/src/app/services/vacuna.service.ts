@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 export interface Vacuna {
@@ -20,9 +20,9 @@ export interface DatosVacuna {
 
 @Injectable({ providedIn: 'root' })
 export class VacunaService {
-  private readonly url = 'http://localhost:3000/api/vacunas';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly url = 'http://localhost:3000/api/vacunas';
 
   // Incluye el token del usuario en cada solicitud.
   private opciones() {

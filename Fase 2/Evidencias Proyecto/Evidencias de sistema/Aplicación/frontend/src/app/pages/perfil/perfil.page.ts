@@ -1,5 +1,5 @@
 import { RolesComponent } from "../../bienestar/roles";
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule, NgForm } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
@@ -9,6 +9,9 @@ import { AuthService, PerfilUsuario } from '../../services/auth.service';
 @Component({ selector: 'app-perfil', standalone: true, templateUrl: './perfil.page.html',
   styleUrls: ['./perfil.page.scss'], imports: [RolesComponent, IonContent, RouterLink, FormsModule] })
 export class PerfilPage implements OnInit, OnDestroy {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   cuenta = signal<PerfilUsuario | null>(null);
   nombre = signal(''); correo = signal(''); telefono = signal(''); comuna = signal('');
   cargando = signal(false); guardando = signal(false); editando = signal(false);
@@ -17,7 +20,6 @@ export class PerfilPage implements OnInit, OnDestroy {
   comunas = ['Valparaíso', 'Viña del Mar', 'Quilpué', 'Villa Alemana', 'Concón', 'Casablanca'];
   private consulta?: Subscription;
   private envio?: Subscription;
-  constructor(private authService: AuthService, private router: Router) {}
   ngOnInit(): void { this.ionViewWillEnter(); }
   ionViewWillEnter(): void {
     this.cancelarConsultas(); this.editando.set(false); this.error.set(''); this.exito.set('');

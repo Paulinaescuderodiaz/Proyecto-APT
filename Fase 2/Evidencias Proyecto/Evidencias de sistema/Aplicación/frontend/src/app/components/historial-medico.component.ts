@@ -1,10 +1,4 @@
-import {
-  Component,
-  Input,
-  OnChanges,
-  OnDestroy,
-  ChangeDetectorRef,
-} from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -23,6 +17,9 @@ import {
   styleUrls: ['./historial-medico.component.scss'],
 })
 export class HistorialMedicoComponent implements OnChanges, OnDestroy {
+  private registroService = inject(RegistroMedicoService);
+  private cdr = inject(ChangeDetectorRef);
+
   // La ficha de mascotas indica de quién es este historial.
   @Input() mascotaId!: number;
 
@@ -58,11 +55,6 @@ export class HistorialMedicoComponent implements OnChanges, OnDestroy {
   cerrarDetalle(): void {
     this.consultaDetalle?.unsubscribe(); this.detalle = null; this.errorDetalle = ''; this.cargandoDetalle = false;
   }
-
-  constructor(
-    private registroService: RegistroMedicoService,
-    private cdr: ChangeDetectorRef
-  ) {}
 
   // Al cambiar de mascota, limpia los datos de la ficha anterior.
   ngOnChanges(): void {

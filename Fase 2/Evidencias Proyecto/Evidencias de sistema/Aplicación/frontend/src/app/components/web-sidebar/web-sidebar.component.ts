@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -26,6 +26,9 @@ import { AuthService } from '../../services/auth.service';
   styleUrls: ['./web-sidebar.component.scss'],
 })
 export class WebSidebarComponent {
+  private authService = inject(AuthService);
+  readonly router = inject(Router);
+
   readonly menu = [
     { nombre: 'Inicio', ruta: '/home', icono: 'home-outline' },
     { nombre: 'Mis mascotas', ruta: '/mascotas', icono: 'paw-outline' },
@@ -39,10 +42,7 @@ export class WebSidebarComponent {
     { nombre: 'Mi perfil', ruta: '/perfil', icono: 'person-outline' },
   ];
 
-  constructor(
-    private authService: AuthService,
-    readonly router: Router,
-  ) {
+  constructor() {
     addIcons({
       homeOutline,
       bookOutline,

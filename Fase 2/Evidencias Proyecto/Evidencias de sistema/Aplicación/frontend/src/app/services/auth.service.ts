@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable, tap } from "rxjs";
 
@@ -29,10 +29,10 @@ interface LoginResponse {
 
 @Injectable({ providedIn: "root" })
 export class AuthService {
+  private http = inject(HttpClient);
+
   // Dirección local del backend; actualmente se define aquí, no en los archivos environment.
   private apiUrl = "http://localhost:3000/api/auth";
-
-  constructor(private http: HttpClient) {}
 
   // Crea una cuenta; el componente que se suscribe decide qué mensaje o navegación mostrar.
   registro(data: RegistroData): Observable<any> {

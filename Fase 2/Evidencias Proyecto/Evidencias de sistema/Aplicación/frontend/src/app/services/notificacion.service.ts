@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 export interface Notificacion {
@@ -13,9 +13,9 @@ export interface Notificacion {
 
 @Injectable({ providedIn: 'root' })
 export class NotificacionService {
-  private readonly url = 'http://localhost:3000/api/notificaciones';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly url = 'http://localhost:3000/api/notificaciones';
 
   // Consulta el token en cada petición; el backend limita el acceso a la cuenta.
   private get headers(): HttpHeaders {

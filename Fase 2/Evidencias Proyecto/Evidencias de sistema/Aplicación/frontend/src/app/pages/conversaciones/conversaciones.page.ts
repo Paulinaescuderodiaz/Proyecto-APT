@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
@@ -12,6 +12,10 @@ import { ConversacionService, Conversacion, Mensaje } from '../../services/conve
   styleUrls: ['./conversaciones.page.scss'],
 })
 export class ConversacionesPage implements OnInit, OnDestroy {
+  private servicio = inject(ConversacionService);
+  private ruta = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
+
   conversaciones: Conversacion[] = [];
   seleccionada: Conversacion | null = null;
   mensajes: Mensaje[] = [];
@@ -23,7 +27,6 @@ export class ConversacionesPage implements OnInit, OnDestroy {
   private consulta?: Subscription;
   private envio?: Subscription;
   private parametros?: Subscription;
-  constructor(private servicio: ConversacionService, private ruta: ActivatedRoute, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.parametros = this.ruta.paramMap.subscribe(parametros => {

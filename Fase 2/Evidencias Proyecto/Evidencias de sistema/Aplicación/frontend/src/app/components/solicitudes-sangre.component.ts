@@ -1,9 +1,4 @@
-import {
-    Component,
-    OnInit,
-    OnDestroy,
-    ChangeDetectorRef,
-} from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
@@ -243,6 +238,9 @@ import {
   `],
 })
 export class SolicitudesSangreComponent implements OnInit, OnDestroy {
+    private servicio = inject(SolicitudSangreService);
+    private cdr = inject(ChangeDetectorRef);
+
     especie: '' | 'Perro' | 'Gato' = '';
     grupoSanguineo = '';
     urgencia: '' | 'alta' | 'media' | 'baja' = '';
@@ -261,11 +259,6 @@ export class SolicitudesSangreComponent implements OnInit, OnDestroy {
 
     private consultas = new Subscription();
     private consultaLista?: Subscription;
-
-    constructor(
-        private servicio: SolicitudSangreService,
-        private cdr: ChangeDetectorRef
-    ) { }
 
     get activas(): SolicitudSangre[] {
         return this.solicitudes.filter(s => s.estado === 'activa');

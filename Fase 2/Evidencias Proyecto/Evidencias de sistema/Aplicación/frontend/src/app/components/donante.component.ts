@@ -1,12 +1,4 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  OnChanges,
-  OnDestroy,
-  ChangeDetectorRef,
-} from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { Donante, DonanteService } from '../services/donante.service';
@@ -198,6 +190,9 @@ import { Donante, DonanteService } from '../services/donante.service';
   `],
 })
 export class DonanteComponent implements OnChanges, OnDestroy {
+  private donanteService = inject(DonanteService);
+  private cdr = inject(ChangeDetectorRef);
+
   @Input() mascotaId = 0;
   @Input() nombreMascota = '';
   @Input() registroInicial: Donante | null = null;
@@ -215,11 +210,6 @@ export class DonanteComponent implements OnChanges, OnDestroy {
 
   registro: Donante | null = null;
   private consulta?: Subscription;
-
-  constructor(
-    private donanteService: DonanteService,
-    private cdr: ChangeDetectorRef
-  ) {}
 
   // Limpia la vista si se selecciona otra mascota.
   ngOnChanges(): void {
