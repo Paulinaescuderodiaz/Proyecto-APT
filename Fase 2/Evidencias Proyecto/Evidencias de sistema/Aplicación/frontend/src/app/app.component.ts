@@ -22,6 +22,7 @@ export class AppComponent {
     const ruta = this.router.url.split(/[?#]/)[0];
 
     const rutasPrivadas = [
+      '/educacion',
       '/agenda',
       '/clinicas',
       '/home',

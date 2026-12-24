@@ -1,0 +1,73 @@
+<ion-content
+  ><main class="ph page">
+    <p class="caption">PetHub · Educación</p>
+    @if(error()){
+    <p role="alert">{{error()}}</p>
+    } @if(message()){
+    <p role="status">{{message()}}</p>
+    } @if(busy()){
+    <p role="status">Procesando…</p>
+    }
+
+    <h1>Biblioteca educativa</h1>
+    @if(detalle();as a){
+    <button class="alt" (click)="volver()">← Volver al listado</button>
+    <article class="panel">
+      <p class="caption">{{categorias[a.categoria]}} · {{a.especie}}</p>
+      <h2>{{a.titulo}}</h2>
+      <p>Por {{a.autor.nombre}}</p>
+      @if(imagen()){<img class="cover" [src]="imagen()" alt="Portada del artículo" />}
+      <p><strong>{{a.resumen}}</strong></p>
+      <p class="body">{{a.contenido}}</p>
+      <small>{{a.aviso}}</small>
+    </article>
+    }@else{
+    <form class="row" (ngSubmit)="buscar()">
+      <label
+        >Buscar artículos<input
+          type="search"
+          name="buscar"
+          [(ngModel)]="q"
+          placeholder="Título o resumen"
+      /></label>
+      <label
+        >Categoría<select name="categoria" [(ngModel)]="categoria">
+          <option value="">Todas</option>
+          @for(k of claves;track k){
+          <option [value]="k">{{categorias[k]}}</option>
+          }
+        </select></label
+      >
+      <label
+        >Especie<select name="especie" [(ngModel)]="especie">
+          <option value="">Todas</option>
+          @for(e of especies.slice(1);track e){
+          <option>{{e}}</option>
+          }
+        </select></label
+      >
+      <button [disabled]="busy()">Buscar</button>
+    </form>
+    <p>{{aviso}}</p>
+    <div class="grid">
+      @for(a of lista();track a.id){
+      <article class="panel">
+        <p class="caption">{{categorias[a.categoria]}} · {{a.especie}}</p>
+        <h2>{{a.titulo}}</h2>
+        <small>{{a.autor.nombre}}</small>
+        <p>{{a.resumen}}</p>
+        <button class="alt" (click)="abrir(a.id)">Leer artículo</button>
+      </article>
+      }@empty{@if(!busy()&&!error()){
+      <p>No hay artículos disponibles.</p>
+      }}
+    </div>
+    @if(total>9){
+    <div class="row">
+      <button [disabled]="pagina===1||busy()" (click)="buscar(pagina-1)">Anterior</button>
+      <span>Página {{pagina}}</span
+      ><button [disabled]="pagina*9>=total||busy()" (click)="buscar(pagina+1)">Siguiente</button>
+    </div>
+    } }
+  </main></ion-content
+>
