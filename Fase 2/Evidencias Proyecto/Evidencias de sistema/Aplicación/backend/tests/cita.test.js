@@ -262,6 +262,8 @@ describe("Agenda de horas - aviso previo", () => {
 
   test("el aviso aparece en las notificaciones del tutor con su tipo", async () => {
     const token = (await request(app).post("/api/auth/login").send({ email: emailC, password })).body.token;
+    const filtro = await request(app).get("/api/notificaciones?tipo=cita").set(conToken(token));
+    expect(filtro.body.some(aviso => aviso.tipo === "recordatorio_cita")).toBe(true);
     const res = await request(app).get("/api/notificaciones?tipo=recordatorio_cita").set(conToken(token));
     expect(res.status).toBe(200);
     expect(res.body.length).toBeGreaterThanOrEqual(1);
