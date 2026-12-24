@@ -5,6 +5,7 @@ import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   homeOutline,
+  businessOutline,
   pawOutline,
   waterOutline,
   peopleOutline,
@@ -28,6 +29,7 @@ export class WebSidebarComponent {
   readonly menu = [
     { nombre: 'Inicio', ruta: '/home', icono: 'home-outline' },
     { nombre: 'Mis mascotas', ruta: '/mascotas', icono: 'paw-outline' },
+    { nombre: 'Clínicas', ruta: '/clinicas', icono: 'business-outline' },
     { nombre: 'Solicitudes de sangre', ruta: '/solicitudes-sangre', icono: 'water-outline' },
     { nombre: 'Buscar donantes', ruta: '/buscar-donantes', icono: 'people-outline' },
     { nombre: 'Conversaciones', ruta: '/conversaciones', icono: 'chatbubble-outline' },
@@ -41,6 +43,7 @@ export class WebSidebarComponent {
   ) {
     addIcons({
       homeOutline,
+  businessOutline,
       pawOutline,
       waterOutline,
       peopleOutline,
