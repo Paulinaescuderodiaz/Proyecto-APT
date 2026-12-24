@@ -21,6 +21,13 @@
         <p>Un compañero, muchos momentos juntos.</p>
       </div>
 
+      <nav class="ph tabs" aria-label="Secciones de la ficha clínica">
+        @for (nombre of secciones; track nombre) {
+          <button type="button" [attr.aria-pressed]="seccion === nombre" (click)="seccion = nombre">{{ nombre }}</button>
+        }
+      </nav>
+      @if (seccion === 'Resumen' || seccion === 'Ver todo') {
+      <ph-resumen [mascota]="mascota.id" />
       <section class="formulario" aria-labelledby="titulo-datos">
         <h2 id="titulo-datos">Sus datos</h2>
 
@@ -53,15 +60,22 @@
           Editar datos
         </button>
       </section>
+      }
+      @if (seccion === 'Vacunas' || seccion === 'Ver todo') {
       <!-- HU04: vacunas de la mascota seleccionada. -->
       <app-vacunas [mascotaId]="mascota.id"></app-vacunas>
+      }
+      @if (seccion === 'Donación' || seccion === 'Ver todo') {
       <!-- HU08: demostración del registro como donante voluntario. -->
       <app-donante [mascotaId]="mascota.id" [nombreMascota]="mascota.nombre"
         [registroInicial]="mascota.donante ?? null" [avisoVeterinario]="mascota.aviso ?? ''"
         (inscripcionRegistrada)="registrarDonante($event)"></app-donante>
 
+      }
+      @if (seccion === 'Consultas' || seccion === 'Ver todo') {
       <!-- HU05: historial médico de la mascota seleccionada. -->
       <app-historial-medico [mascotaId]="mascota.id"></app-historial-medico>
+      }
     </section>
     } @else {
     <!-- Sin selección, muestra el listado o el formulario de mascotas. -->

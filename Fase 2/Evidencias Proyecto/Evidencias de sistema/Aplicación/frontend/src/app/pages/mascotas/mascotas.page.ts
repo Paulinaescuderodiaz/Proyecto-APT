@@ -1,3 +1,4 @@
+import { ResumenComponent } from '../../bienestar/resumen';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { IonContent } from '@ionic/angular';
@@ -29,6 +30,7 @@ interface Mascota {
   styleUrls: ['./mascotas.page.scss'],
   imports: [
     IonContent,
+    ResumenComponent,
     FormsModule,
     RouterLink,
     HistorialMedicoComponent,
@@ -54,6 +56,8 @@ export class MascotasPage implements OnInit {
   hoy = new Date().toISOString().slice(0, 10);
 
   // Una selección abre la ficha de detalle; null permite mostrar el listado o el formulario.
+  readonly secciones = ["Resumen", "Consultas", "Vacunas", "Donación", "Ver todo"];
+  seccion = "Ver todo";
   mascotaSeleccionada: Mascota | null = null;
 
   // La foto se guarda como Data URL para previsualizarla y enviarla en el JSON.
@@ -164,6 +168,7 @@ export class MascotasPage implements OnInit {
 
   // Abre la ficha usando los datos que ya están cargados.
   verDetalle(mascota: Mascota): void {
+    this.seccion = "Ver todo";
     this.mascotaSeleccionada = mascota;
   }
 
