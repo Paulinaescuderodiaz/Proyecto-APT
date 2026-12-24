@@ -27,7 +27,7 @@
         }
       </nav>
       @if (seccion === 'Resumen' || seccion === 'Ver todo') {
-      <ph-resumen [mascota]="mascota.id" />
+      <ph-resumen [revision]="revision" [mascota]="mascota.id" />
       <section class="formulario" aria-labelledby="titulo-datos">
         <h2 id="titulo-datos">Sus datos</h2>
 
@@ -75,6 +75,9 @@
       @if (seccion === 'Consultas' || seccion === 'Ver todo') {
       <!-- HU05: historial médico de la mascota seleccionada. -->
       <app-historial-medico [mascotaId]="mascota.id"></app-historial-medico>
+      }
+      @if (seccion === "Desparasitación" || seccion === "Ver todo") {
+        <ph-dosis [mascota]="mascota.id" (guardado)="revision = revision + 1" />
       }
     </section>
     } @else {

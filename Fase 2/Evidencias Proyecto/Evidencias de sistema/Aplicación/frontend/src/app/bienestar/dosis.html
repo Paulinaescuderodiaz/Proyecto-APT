@@ -1,0 +1,71 @@
+<section class="ph panel">
+  <h2>Desparasitación</h2>
+  @if(error()){
+  <p role="alert">{{error()}}</p>
+  } @if(message()){
+  <p role="status">{{message()}}</p>
+  } @if(data();as info){
+  <div class="grid">
+    @for(tipo of tipos;track tipo){
+    <div>
+      <strong
+        >{{tipo==='interna'?'Interna':'Externa'}} · {{info.plan[tipo].estado.replaceAll('_','
+        ')}}</strong
+      >
+      @if(info.plan[tipo].proximaFecha;as fecha){
+      <p>Próxima dosis {{info.plan[tipo].origenProxima}} · {{fecha.slice(0,10)}}</p>
+      } <small>{{info.plan[tipo].recomendacion}}</small>
+    </div>
+    }
+  </div>
+  <p>{{info.plan.aviso}}</p>
+  @if(!form){<button (click)="edit()">Registrar dosis</button>} @if(form;as d){
+  <form class="fields" ngNativeValidate (ngSubmit)="save(d)">
+    <label
+      >Tipo<select name="tipo" [(ngModel)]="d.tipo">
+        <option value="interna">Interna</option>
+        <option value="externa">Externa</option>
+      </select></label
+    >
+    <label
+      >Estado<select name="aplicada" [(ngModel)]="d.aplicada">
+        <option [ngValue]="true">Aplicada</option>
+        <option [ngValue]="false">Programada</option>
+      </select></label
+    >
+    <label>Producto<input name="producto" required maxlength="100" [(ngModel)]="d.producto" /></label>
+    <label>Dosis<input name="dosis" maxlength="100" [(ngModel)]="d.dosis" /></label>
+    <label
+      >Peso en kg<input
+        name="peso"
+        type="number"
+        min="0.001"
+        step="any"
+        max="200"
+        [(ngModel)]="d.pesoKg"
+    /></label>
+    <label
+      >Fecha de aplicación<input name="fecha" type="date" required [(ngModel)]="d.fechaAplicacion"
+    /></label>
+    <label>Próxima dosis<input name="proxima" type="date" [(ngModel)]="d.fechaProximaDosis" /></label>
+    <label class="wide"
+      >Notas<textarea name="notas" maxlength="500" [(ngModel)]="d.notas"></textarea>
+    </label>
+    <div class="row">
+      <button [disabled]="busy()">Guardar dosis</button
+      ><button type="button" class="alt" (click)="form=undefined">Cancelar</button>
+    </div>
+  </form>
+  } @for(d of info.historial;track d.id){
+  <article class="panel">
+    <span class="tag">{{d.aplicada?'Aplicada':'Programada'}} · {{d.tipo}}</span>
+    <p><b>{{d.producto}}</b> · {{d.fechaAplicacion.slice(0,10)}}</p>
+    <p>{{d.dosis}} {{d.pesoKg ? d.pesoKg+' kg':''}} {{d.notas}}</p>
+    @if(d.fechaProximaDosis){
+    <p>Próxima dosis · {{d.fechaProximaDosis.slice(0,10)}}</p>
+    } <button class="alt" [disabled]="!!form" (click)="edit(d)">Editar dosis</button>
+  </article>
+  }@empty{
+  <p>Sin dosis registradas.</p>
+  } }@else if(!busy()){<button (click)="ngOnInit()">Reintentar</button>}
+</section>

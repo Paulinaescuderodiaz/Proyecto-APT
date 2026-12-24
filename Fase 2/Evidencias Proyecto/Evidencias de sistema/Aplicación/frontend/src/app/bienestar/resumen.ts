@@ -36,6 +36,7 @@ interface Resumen {
   </section>`,
 })
 export class ResumenComponent extends Panel implements OnChanges {
+  revision = input(0);
   mascota = input.required<number>();
   data = signal<Resumen | null>(null);
   hora = (iso: string) => new Date(iso).toLocaleString('es-CL', { timeZone: 'America/Santiago' });

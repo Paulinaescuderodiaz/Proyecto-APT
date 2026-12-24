@@ -1,3 +1,4 @@
+import { DosisComponent } from '../../bienestar/dosis';
 import { ResumenComponent } from '../../bienestar/resumen';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -31,6 +32,7 @@ interface Mascota {
   imports: [
     IonContent,
     ResumenComponent,
+    DosisComponent,
     FormsModule,
     RouterLink,
     HistorialMedicoComponent,
@@ -56,7 +58,8 @@ export class MascotasPage implements OnInit {
   hoy = new Date().toISOString().slice(0, 10);
 
   // Una selección abre la ficha de detalle; null permite mostrar el listado o el formulario.
-  readonly secciones = ["Resumen", "Consultas", "Vacunas", "Donación", "Ver todo"];
+  revision = 0;
+  readonly secciones = ["Resumen", "Consultas", "Vacunas", "Desparasitación", "Donación", "Ver todo"];
   seccion = "Ver todo";
   mascotaSeleccionada: Mascota | null = null;
 
