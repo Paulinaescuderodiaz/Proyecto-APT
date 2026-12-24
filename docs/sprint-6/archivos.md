@@ -1,4 +1,4 @@
-# Inventario del Sprint 6
+# Inventario del Sprint 6 · entrega inicial hasta 8e0092f
 
 Cambios respecto de `21c84dd`. Los directorios de la aplicación se muestran relativos a `Fase 2/Evidencias Proyecto/Evidencias de sistema/Aplicación/`.
 

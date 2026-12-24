@@ -1,5 +1,7 @@
 # PetHub · Informe de práctica profesional del Sprint 6
 
+> **Entrega inicial hasta 8e0092f.** Para las correcciones posteriores de API y frontend, las pruebas vigentes y los riesgos pendientes, consultar la [auditoría del PR 23](auditoria/README.md).
+
 **Objetivo.** Completar en la plataforma web las funciones clínicas, de agenda y de educación disponibles en la API. La entrega se preparó en `sprint-6` a partir de `21c84dd`. El trabajo integró el rediseño de `feat/web-redesign` en `d8663de`. La revisión y la fusión con `main` son decisiones separadas.
 
 **Alcance técnico.** El backend, sus pruebas y las migraciones existentes se conservaron sin cambios. El desarrollo se concentró en Angular 22 e Ionic 9. Los recorridos de prueba usaron datos ficticios en PostgreSQL local. Las capturas corresponden a Chromium y muestran cuentas de demostración. Este documento registra el trabajo realizado con asistencia de Codex y las verificaciones automatizadas.
